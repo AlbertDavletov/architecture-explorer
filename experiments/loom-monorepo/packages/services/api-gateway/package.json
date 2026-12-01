@@ -1,0 +1,14 @@
+{
+  "name": "@loom/api-gateway",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@loom/document-service": "0.0.0",
+    "@loom/uploads": "0.0.0"
+  }
+}

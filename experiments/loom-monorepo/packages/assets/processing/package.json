@@ -1,0 +1,14 @@
+{
+  "name": "@loom/processing",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@loom/catalog": "0.0.0",
+    "@loom/files": "0.0.0"
+  }
+}
