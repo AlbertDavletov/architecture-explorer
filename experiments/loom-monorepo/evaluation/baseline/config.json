@@ -1,0 +1,32 @@
+{
+  "scanners": [
+    {
+      "id": "typescript",
+      "source": "/opt/tools/node_modules/@groma/scanner-typescript",
+      "include": [
+        "**/*.ts",
+        "**/*.tsx",
+        "**/tsconfig*.json",
+        "**/package.json",
+        "**/*.html",
+        "**/angular.json",
+        "**/project.json",
+        "**/nx.json"
+      ],
+      "exclude": [
+        "*.test.ts",
+        "*.test.tsx",
+        "*.spec.ts",
+        "*.spec.tsx",
+        "/test/",
+        "node_modules/",
+        "dist/",
+        "build/",
+        "coverage/"
+      ]
+    }
+  ],
+  "workSources": [],
+  "webHost": "127.0.0.1",
+  "automaticUpdates": false
+}

@@ -1,0 +1,15 @@
+{
+  "name": "@loom/document-service",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@loom/documents": "0.0.0",
+    "@loom/live-sessions": "0.0.0",
+    "@loom/notifications": "0.0.0"
+  }
+}
