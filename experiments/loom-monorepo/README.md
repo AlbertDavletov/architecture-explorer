@@ -1,5 +1,7 @@
 # Loom scanner evaluation
 
+The [completed Groma evaluation](evaluation/REPORT.md) includes the raw and curated maps, all three validated flows, browser captures and the controlled change results.
+
 This fictional npm workspace gives Groma and Architecture Explorer the same document editor to describe. The reference has 29 components, 31 directed signals and five depths. Compare source ownership, runtime boundaries and the three authored walkthroughs separately. [Reference model](../../src/model/architecture.json) · [Architecture audit](../../docs/DEMO_ARCHITECTURE.md) · [Guided workflows](../../src/workflows)
 
 ## Package map and dependency graph
