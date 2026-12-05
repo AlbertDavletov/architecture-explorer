@@ -18,6 +18,23 @@ export type ProjectedStep =
       nodes: string[]
     }
 
+// Exact authored endpoints, independent of hierarchy and camera state.
+export function projectInteraction(
+  step: WorkflowStep,
+  model: ArchitectureModel,
+): ProjectedStep {
+  const error = interactionError(step, model)
+  if (error) return { status: 'invalid', error, nodes: [] }
+  return {
+    status: 'visible',
+    from: step.from,
+    to: step.to,
+    kind: step.kind,
+    edgeId: JSON.stringify([step.from, step.kind, step.to]),
+    nodes: [...new Set([step.from, step.to])],
+  }
+}
+
 export function projectStep(
   step: WorkflowStep,
   model: ArchitectureModel,

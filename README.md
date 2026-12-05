@@ -1,12 +1,15 @@
 # Architecture Explorer
 
-Explore a software system through spatial Semantic Zoom, user-paced workflows, and a small Component Inspector. Built with React, TypeScript, Vite, and React Flow; everything runs in the browser.
+One product, two perspectives on a software system:
 
-**Loom is a fictional collaborative document editor.** Its architecture, workflow sequences, ownership, flags, and metrics are authored demo content. No production telemetry, private architecture, backend, or employer infrastructure is used.
+- **Architecture Explorer — Explore the system.** Navigate its hierarchy through spatial Semantic Zoom.
+- **Workflow Explorer — Understand an operation.** See every authored participant and the complete step sequence on one stable 2D canvas.
+
+Both modes share the architecture, three workflow definitions, signal colors, and Component Inspector. Loom is a **fictional** collaborative document editor. All relationships, workflow sequences, ownership, flags, and metrics are authored demo content. No production telemetry, employer architecture, backend, or private infrastructure is used.
 
 ## Quick Start
 
-Use Node.js **22.12+ (22.x) or 24.x** and npm. Validated with Node 24.16.0 and npm 11.16.0.
+Use Node.js **22.12+ (22.x) or 24.x** and npm. The demo is validated with Node 24.16.0.
 
 ```sh
 git clone https://github.com/AlbertDavletov/architecture-explorer.git
@@ -15,76 +18,83 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. In an existing checkout with dependencies installed, just run `npm run dev`.
+Open the local URL printed by Vite. For an existing checkout with dependencies installed, run `npm run dev`.
 
 ```sh
-npm test          # regression tests
-npm run build     # type-check and build dist/
-npm run preview   # serve the production build locally
+npm test
+npm run build
+npm run preview
 ```
 
-Preview also prints its local URL. Build before previewing changes. For a presentation, keep the terminal running and open the URL before sharing your screen.
+Build type-checks and writes `dist/`. Preview serves that production bundle and prints its URL. Keep the terminal running during a presentation.
+
+## Two explorer modes
+
+Use the two compact buttons at the top to switch perspectives.
+
+**Architecture Explorer** opens at Clients and Cloud. Click a component to select it, then use its magnifier, Enter, or an inward wheel/trackpad gesture to explore. Drag empty canvas to pan. Outward zoom past the current boundary returns to the saved parent view; breadcrumbs reach any ancestor. System overview also recenters the root. Escape clears selection or returns one level. Architecture edges remain static; workflow controls live exclusively in Workflow Explorer.
+
+**Workflow Explorer** initially has no selected workflow and creates no participant graph. Choose Upload an image, Open a document, or Save changes. Every component explicitly referenced by a step appears once, even if it is a parent or comes from a different architectural depth. Only authored workflow interactions are drawn; repeated directed endpoint/type combinations share one visual edge. Repeated logical steps remain distinct entries.
+
+| Workflow        | Unique participants | Ordered steps |
+| --------------- | ------------------: | ------------: |
+| Upload an image |                   5 |             5 |
+| Open a document |                   6 |             6 |
+| Save changes    |                   7 |             6 |
+
+Start and Next each run one step: highlight the source/destination, briefly focus them, animate one signal, show arrival feedback, then wait. Replay resets progress. The full numbered list stays accessible, with names, endpoints, and completed/current/upcoming states; it is read-only. Desktop also shows concise descriptions. On mobile the list scrolls in a compact bottom section.
+
+Blue means request, green data transfer, and orange event. The camera never moves automatically during playback. Pan and zoom manually between steps. Reduced motion replaces the animated signal with a stationary marker. Close clears the selected workflow and returns focus to the dropdown; Escape in its controls also closes it. Changing the workflow, including during a signal, cancels the old activity and frames the new graph in Preview.
+
+### Switching modes and lifecycle
+
+Each mode keeps its own mounted, independently sized React Flow canvas. The inactive mode is hidden and inert. Returning to Architecture restores its level, selection, history, and viewport (normal resize handling still applies). A navigation already requested in Architecture may finish while that mode is hidden.
+
+Workflow selection, camera, selection, and completed progress remain in memory across mode switches. Switching away during focus or animation cancels that visual action and marks the same logical step as interrupted. Returning never autoplays: Start (first step) or Next (later steps) repeats the interrupted step from its beginning. Completed steps are not repeated. Run tokens reject obsolete animation callbacks and duration measurements. Close or reload clears workflow state.
+
+### Flat layout and context
+
+Unique participants are ordered by first appearance in the workflow and placed in alternating rows, with two columns on a compact canvas and three on desktop. Parent paths appear as secondary card labels; they are not extra nodes or executable groups. There is no aggregation, selective expansion, or participant hiding.
+
+The layout is computed when a workflow is selected and stays fixed through Start, Next, Replay, mode switching, and resizing. Changing workflows can choose a new layout. The initial camera tries to fit the complete graph while preserving readable labels. **Every participant is rendered; every participant fitting in the current viewport is best-effort.** On small screens, use ordinary pan and zoom. The list scrolls to the current step without moving the canvas.
+
+## Component Inspector
+
+Processing, Documents, Composition, and Notifications have an info action whenever they are visible and interactive. Click it directly without first selecting the card. Unconfigured leaves have no action. Parents never have Inspector, even when explicitly included in a workflow (for example, Rendering in Open a document); flat parent cards do not expand.
+
+Inspector opens as a floating dialog on desktop or a bottom sheet on mobile. It preserves camera, selection, and workflow progress. Close or Escape restores focus to the info action. Close the dialog before switching modes or advancing a step. Details are authored and optional, and public links point to this demo's real resources. Metrics and flags describe examples; they do not report live values or control services.
 
 ## Demo in 3 Minutes
 
-Use a typical desktop window (1024 x 768 or larger). Each expandable card is entered by clicking it, then its magnifier; selected cards also accept Enter or an inward scroll.
+Use a 1024 x 768 or larger desktop window.
 
-1. **0:00 - Overview.** Start at **System overview**: Clients and Cloud. Explain blue requests, green data, and orange events. Architecture connections are static; workflows animate one interaction at a time.
-2. **0:20 - Explore.** Enter **Clients > Web app > Editor > Rendering**. Show how Scene graph requests Text layout and Image layers, which feed Composition. Parent outlines and breadcrumbs retain context.
-3. **0:50 - Return.** Click **System overview** in the breadcrumbs.
-4. **1:00 - Follow an upload.** Open **Workflows**, choose **Upload an image**, then **Start**. After the first signal finishes, click **Next** to reach Cloud, then **Next** again to reach Asset services and see Uploads notify Processing. Each step waits for you.
-5. **1:45 - Inspect.** Once that step finishes, click the info icon on **Processing**, without selecting the card. Expand **Metrics** to explain authored demo metadata. Close the dialog or press Escape: the map and workflow step stay in place.
-6. **2:15 - Finish.** Click **Next** to add the preview to Catalog, then **Next** to show it in the web application. The workflow completes and offers Replay.
-7. **2:40 - Reset.** Close the workflow, click **System overview**, then click empty canvas to clear selection. You are ready to repeat.
+1. **0:00 — Architecture.** Explain Clients and Cloud, then enter **Clients > Web app > Editor > Rendering**. Show Scene graph, Text layout, Image layers, and Composition.
+2. **0:45 — Switch perspectives.** Choose **Workflow Explorer**, then **Upload an image**. Point out all five participants, their architectural paths, and the complete ordered step list.
+3. **1:10 — Follow the operation.** Click **Start**, wait for arrival, then **Next** twice. The camera stays still while the steps explain Request upload, Store image, and Prepare preview.
+4. **1:45 — Inspect.** While waiting, open the info action on **Processing**. Expand Metrics, explain that the metadata is fictional, then close with Escape. Progress and camera remain unchanged.
+5. **2:15 — Finish.** Click Next twice to complete the workflow; show Replay. Switch to **Architecture Explorer**: you are still inside Rendering at the saved viewport.
+6. **2:40 — Reset.** Click System overview and empty canvas. Switch to Workflow Explorer, close the workflow, then return to Architecture Explorer.
 
-To reset from elsewhere: close Inspector first, close the workflow, click **System overview**, and click empty canvas. Reloading is also safe; all state is local to the page.
-
-## Explore and inspect
-
-Drag the background to pan. An inward wheel/trackpad gesture explores the selected expandable card. With nothing selected, zoom stays within the current area's useful range. Zooming outward past that range returns to the saved parent view. Breadcrumbs return to any ancestor; System overview also recenters the root.
-
-Tab reaches cards and their actions. Enter/Space selects a card; Enter on a selected parent explores it. Escape clears selection or returns one level. Leaves never suggest zooming inside.
-
-**Processing**, **Documents**, **Composition**, and **Notifications** have always-visible info actions while interactive. Parents and unconfigured leaves, such as Catalog and Files, have none. Inspector opens beside the component on desktop and as a scrollable bottom sheet on mobile. Close it before navigating or advancing a workflow. Opening/closing preserves selection, camera, breadcrumbs, history, and workflow progress, and returns keyboard focus to the info action.
-
-All three workflows support Start, Next, completion, and Replay. You can explore manually between steps. Choosing a different workflow clears its predecessor's highlights without moving the camera. Reduced motion uses immediate navigation and a stationary signal marker.
-
-## Demo architecture
-
-The overview remains **Clients / Cloud**, with 29 components, five depths, and 2-5 siblings per populated area:
-
-- **Clients:** Web app, Desktop, Mobile app. Web app contains Application shell and Editor; Editor contains Interface, Authoring, Document state, Rendering, and History.
-- **Rendering:** Scene graph, Text layout, Image layers, Composition.
-- **Cloud:** App services (API Gateway, Document service), Asset services (Uploads, Processing, Catalog), Data storage (Documents, Files), and Collaboration (Live sessions, Notifications).
-
-Upload an image has five steps; Open a document and Save changes each have six. These are selected logical interactions, not exhaustive request traces. Service responses can summarize intermediate transport hops. Storage access belongs to services; the two stores have no invented connection between them.
-
-See [the architecture audit](docs/DEMO_ARCHITECTURE.md) for before/after decisions, and [the product vision](docs/VISION.md) for design principles.
+For an interrupted demonstration, close Inspector first. Close the workflow to clear its progress, then return to Architecture and use System overview. Reloading also resets the app.
 
 ## Edit the demo
 
-| Content                              | File                                                                                                                                                                             |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hierarchy and directed relationships | [src/model/architecture.json](src/model/architecture.json)                                                                                                                       |
-| Workflow steps                       | [src/workflows/upload-image.json](src/workflows/upload-image.json), [open-document.json](src/workflows/open-document.json), [save-changes.json](src/workflows/save-changes.json) |
-| Optional Inspector metadata          | [src/inspector/details.json](src/inspector/details.json)                                                                                                                         |
+- [Architecture fixture](src/model/architecture.json): 29 components, 31 relationships, five depths. Component IDs are unique; parents must exist and be acyclic. Relationships have valid endpoints and request/data/event kinds. The overview is Clients / Cloud; populated areas have 2-5 siblings.
+- [Workflow catalog](src/workflows/catalog.ts): the three existing JSON definitions are separate from architecture and must reference real directed relationships. Array order determines execution; steps are illustrative logical interactions, not complete network traces.
+- [Inspector metadata](src/inspector/details.json): explicit leaf entries with optional summary, owner, source, documentation, usedBy, featureFlags, metrics, tests, and resources. Invalid entries are unavailable; absolute HTTP(S) links must not contain credentials or whitespace.
 
-Give components unique IDs, names, and acyclic parent links. Sibling order determines deterministic placement. Relationships use existing IDs and `request`, `data`, or `event`. The model rejects duplicate IDs, missing parents/endpoints, self-connections, and invalid signal kinds. A workflow step must match a real directed relationship; tests check every projection level.
+See [the product vision](docs/VISION.md) and [the Loom architecture audit](docs/DEMO_ARCHITECTURE.md).
 
-Inspector entries are keyed by explicitly configured leaf IDs. Optional fields include summary, owner, source, documentation, usedBy, featureFlags, metrics, tests, and resources. Empty sections are omitted; invalid entries are unavailable. Links must be absolute HTTP(S) URLs without credentials or whitespace. Public links point to this demo's actual resources; metrics and flags are descriptions, never live values or controls.
+## Implementation and regression coverage
 
-## Implementation and regression fixtures
+Architecture model and Semantic Zoom remain separate from workflow projection and playback. [ArchitectureExplorer](src/graph/ArchitectureExplorer.tsx) owns the existing hierarchy/camera. [projectWorkflow](src/workflow-explorer/projection.ts) validates exact authored endpoints and deduplicates participants/visual edges without altering ordered steps. [layoutWorkflow](src/workflow-explorer/layout.ts) assigns deterministic coordinates and reuses the existing gutter router. [WorkflowCanvas](src/workflow-explorer/WorkflowCanvas.tsx) renders the fixed graph with existing signal SVGs; [WorkflowStepList](src/workflow-explorer/WorkflowStepList.tsx) explains progress.
 
-The architecture model validates hierarchy and aggregates directed relationships independently of React Flow. Graph modules own deterministic layout, routing, and the camera. Semantic Zoom traverses adjacent parent boundaries and restores navigation history. Workflow projection uses that same model; the engine cancels obsolete async work, measures one signal per step, and waits for user input. Inspector metadata and its modal remain separate from all three.
+The shared playback hook accepts no navigation adapter in Workflow Explorer, so it projects exact endpoints and cannot call a camera. Its optional hierarchical adapter remains covered by the existing cancellation/navigation regressions; it is not used by either v1.0 product mode. The obsolete floating workflow controls were removed; their selection, keyboard-cancellation, and focus-return tests were migrated to the actual mode UI.
 
-Projection merges connections only when visible endpoints, direction, and signal kind match. The scene mounts the focused siblings and their parent boundary, plus adjacent groups during transitions. Routing avoids card interiors but does not globally minimize crossings.
-
-Workflow actions follow Navigate, Focus, Signal, Hold. Signals take 650-1800 ms according to path length, followed by brief destination feedback; reduced motion uses a static marker. Closing during guided navigation restores the departure view and history to avoid a partially expanded scene. Closing during a signal keeps the reached view. Run tokens reject late completions from cancelled actions.
-
-Four desktop siblings use a balanced 2 x 2 grid; mobile uses one column. Existing routing, camera state, cancellation, and arrival timing remain intact. The obsolete workflow `open` alias was removed in favor of the existing `preview` operation.
-
-Synthetic layout tests still exercise up to eight siblings and seven levels. The dense-connections fixture remains available only in development at `?fixture=dense`, loaded on demand; production always uses Loom and excludes that fixture. These regressions are intentionally separate from the smaller presentation architecture.
+`npm test` covers model validation, flat projection, repeated interactions, layout/routing, playback, mode lifecycle, Inspector, and the existing architecture/history/gesture regressions. Synthetic tests retain eight-sibling and seven-level stress cases. The dense fixture remains available in development at `?fixture=dense` and excluded from production; its architecture exploration still works, while the Loom workflow catalog reports an explicit mismatch instead of inventing participants.
 
 ## Limits
 
-This is an authored prototype, with deterministic placement and illustrative sequential workflows. It does not extract architecture, collect traffic, persist edits, or connect to real services. At very small heights, pan to see crowded groups rather than shrinking labels below a readable size. Chromium validation supplements the automated suite; physical touch devices, screen readers, and other browsers need separate evaluation.
+This PoC supports authored sequential workflows, not branching execution or parallel scheduling. Relationships may go backward or form cycles, but routing does not globally minimize crossings. The author owns workflow complexity: the UI never removes participants to simplify it. Large graphs and small viewports require pan/zoom; there is no automatic camera follow. Layout orientation is chosen at selection time, so close and select the workflow again if you want it reframed after a major window-size change.
+
+No extraction, editing/persistence, telemetry, or backend integration is implemented. Chromium checks supplement the automated tests; physical touch/trackpad devices, screen readers, and non-Chromium browsers need separate evaluation.
