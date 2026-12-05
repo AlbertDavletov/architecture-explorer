@@ -54,7 +54,9 @@ Workflow selection, camera, selection, and completed progress remain in memory a
 
 ### Flat layout and context
 
-Unique participants are ordered by first appearance in the workflow and placed in alternating rows, with two columns on a compact canvas and three on desktop. Parent paths appear as secondary card labels; they are not extra nodes or executable groups. There is no aggregation, selective expansion, or participant hiding.
+Each authored participant appears once on a flow-oriented grid: two columns on compact canvases, three on desktop. The first interaction reads left to right at the top; the remaining cards are placed to keep connected participants close, avoiding blocked direct paths. A workflow-specific orthogonal router chooses clear card-side connections and separates reverse/typed edges. Parent paths remain secondary labels, with no extra group nodes, aggregation, selective expansion, or participant hiding.
+
+This approach was selected over subsystem columns after comparing all three unchanged Loom workflows. Desktop crossings fell from 1/2/1 to zero; Open and Save routes became substantially shorter. See the [layout comparison](docs/WORKFLOW_LAYOUT.md) for measurements, screenshots reproduction, and tradeoffs.
 
 The layout is computed when a workflow is selected and stays fixed through Start, Next, Replay, mode switching, and resizing. Changing workflows can choose a new layout. The initial camera tries to fit the complete graph while preserving readable labels. **Every participant is rendered; every participant fitting in the current viewport is best-effort.** On small screens, use ordinary pan and zoom. The list scrolls to the current step without moving the canvas.
 
@@ -87,7 +89,7 @@ See [the product vision](docs/VISION.md) and [the Loom architecture audit](docs/
 
 ## Implementation and regression coverage
 
-Architecture model and Semantic Zoom remain separate from workflow projection and playback. [ArchitectureExplorer](src/graph/ArchitectureExplorer.tsx) owns the existing hierarchy/camera. [projectWorkflow](src/workflow-explorer/projection.ts) validates exact authored endpoints and deduplicates participants/visual edges without altering ordered steps. [layoutWorkflow](src/workflow-explorer/layout.ts) assigns deterministic coordinates and reuses the existing gutter router. [WorkflowCanvas](src/workflow-explorer/WorkflowCanvas.tsx) renders the fixed graph with existing signal SVGs; [WorkflowStepList](src/workflow-explorer/WorkflowStepList.tsx) explains progress.
+Architecture model and Semantic Zoom remain separate from workflow projection and playback. [ArchitectureExplorer](src/graph/ArchitectureExplorer.tsx) owns the existing hierarchy/camera. [projectWorkflow](src/workflow-explorer/projection.ts) validates exact authored endpoints and deduplicates participants/visual edges without altering ordered steps. [layoutWorkflow](src/workflow-explorer/layout.ts) combines deterministic [placement](src/workflow-explorer/placement.ts) and isolated [workflow routing](src/workflow-explorer/routing.ts); Architecture routing is unchanged. [WorkflowCanvas](src/workflow-explorer/WorkflowCanvas.tsx) renders the fixed graph with existing signal SVGs; [WorkflowStepList](src/workflow-explorer/WorkflowStepList.tsx) explains progress.
 
 The shared playback hook accepts no navigation adapter in Workflow Explorer, so it projects exact endpoints and cannot call a camera. Its optional hierarchical adapter remains covered by the existing cancellation/navigation regressions; it is not used by either v1.0 product mode. The obsolete floating workflow controls were removed; their selection, keyboard-cancellation, and focus-return tests were migrated to the actual mode UI.
 
@@ -95,6 +97,6 @@ The shared playback hook accepts no navigation adapter in Workflow Explorer, so 
 
 ## Limits
 
-This PoC supports authored sequential workflows, not branching execution or parallel scheduling. Relationships may go backward or form cycles, but routing does not globally minimize crossings. The author owns workflow complexity: the UI never removes participants to simplify it. Large graphs and small viewports require pan/zoom; there is no automatic camera follow. Layout orientation is chosen at selection time, so close and select the workflow again if you want it reframed after a major window-size change.
+This PoC supports authored sequential workflows, not branching execution or parallel scheduling. Relationships may go backward or form cycles. Small graphs (up to eight participants) compare bounded grid assignments using a distance/obstruction heuristic; larger graphs use at most twelve improvement passes. Routing checks complete segments against cards, but does not globally minimize crossings or guarantee clear spacing for arbitrarily dense graphs. The author owns workflow complexity: the UI never removes participants to simplify it. Large graphs and small viewports require pan/zoom; there is no automatic camera follow. Layout orientation is chosen at selection time, so close and select the workflow again if you want it reframed after a major window-size change.
 
 No extraction, editing/persistence, telemetry, or backend integration is implemented. Chromium checks supplement the automated tests; physical touch/trackpad devices, screen readers, and non-Chromium browsers need separate evaluation.
