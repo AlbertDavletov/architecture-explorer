@@ -2,6 +2,8 @@
 
 Loom is a fictional collaborative document editor. This audit refines presentation data without adding product capabilities.
 
+This is the v0.9 fixture audit. v1.0 keeps this fixture unchanged and separates Architecture and Workflow modes; see the [README](../README.md).
+
 ## Before and after
 
 | Area           | Before (v0.8)                                         | After (v0.9)                                              |
@@ -38,7 +40,7 @@ The model now rejects duplicate IDs, missing parents/endpoints, blank identifier
 
 Existing async cancellation, history, replay, Inspector, and reduced-motion regressions remain. Synthetic hierarchy tests retain eight-sibling and seven-level cases. The dense fixture is an explicit development-only lazy import, excluded from the production bundle; it is not a presentation architecture. Broader controller/projection rewrites were deliberately avoided because they would add regression risk without improving this demo.
 
-## Validation
+## v0.9 validation (historical)
 
 - `npm test`: 167 tests across 18 files, including hierarchy validation, aggregation, collision-free routing, navigation/history, cancellation, workflow contexts/completion, and Inspector eligibility/context.
 - `npm run build`: TypeScript and the production Vite build pass. Node 24.16.0 / npm 11.16.0; a clean temporary installation with `npm ci --offline` and a subsequent build also pass using the existing lockfile. Dependency versions are unchanged.

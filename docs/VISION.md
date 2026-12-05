@@ -1,251 +1,101 @@
 # Architecture Explorer
+
 ## Product Vision & Design Principles
 
-**Architecture Explorer — a living, zoomable map of software architecture.**
+**A living, zoomable map of software architecture — with a flat view of how operations work.**
 
 ### Mission
 
-Make complex software systems easy to understand, explore, and explain.
-
-Architecture Explorer helps developers understand not only how a system is organized, but also how it behaves when something happens.
-
-The experience should remain intuitive regardless of the size or complexity of the underlying architecture.
+Make complex software systems easy to understand, explore, and explain. People should be able to discover both what a system is made of and what happens during an operation without advanced training.
 
 **Our philosophy: The more complex the system, the simpler it should be to explore.**
 
----
+The current Loom example is a fictional collaborative document editor. Clients use application and asset services, which own document/file storage. The web editor separates interface, authoring, state, rendering, and history; collaboration groups live sessions and notifications. Upload, open, and save are authored illustrative scenarios. Inspector metadata is fictional. No private architecture or production telemetry is included.
 
-## Current Demonstration
+## Two Modes, One Product
 
-The current Loom fixture is a fictional collaborative document editor: Clients use application and asset services, which own access to document and file storage. Its web editor separates authoring, document state, rendering, and history; collaboration groups live sessions and notifications. Three authored workflows illustrate upload, open, and save. Inspector metadata is authored demo content. No production telemetry or private architecture is included.
+**Architecture Explorer — Explore the system.** Navigate architectural levels through Semantic Zoom, preserving parent outlines, spatial context, breadcrumbs, and saved views. Connections are static.
 
-## 1. Two Core Layers
+**Workflow Explorer — Understand an operation.** Choose a scenario and see every explicitly referenced participant alongside the complete ordered step list. Start and Next explain one interaction at a time on a stationary flat canvas.
 
-### Layer 1 — Architecture
+Both perspectives share one architecture model, workflow catalog, visual language, and Component Inspector. They have independent camera state; switching perspectives does not replace the user's architectural context.
 
-**What is the system made of?**
+## Dual Explorer Principles
 
-Explore the structure of a software system through a living, zoomable architecture map.
+### P1 — Two Modes, One Product
 
-- Discover static components and connections, with directional arrows or chevrons and no continuously moving dots.
-- Zoom into components to reveal architectural details.
-- Navigate across different levels of abstraction.
-- Understand how information generally moves between components.
-- Keep the overall picture simple, even for large systems.
+Use two complementary views inside the same application. Do not create independent applications or duplicate architecture data.
 
-### Layer 2 — Workflows
+### P2 — Architecture Preserves Semantic Zoom
 
-**What happens when a specific action occurs?**
+Show one architectural level at a time. Zoom reveals internal structure rather than merely scaling identical cards. Preserve selection, breadcrumbs, spatial continuity, zoom boundaries, and history.
 
-Explore what happens when a specific action or event occurs.
+### P3 — Every Workflow Participant Is Rendered
 
-Examples:
+Every component explicitly referenced as a step's source or destination appears in the selected workflow graph. No automatic aggregation, hidden participants, or selective expansion. All rendered participants fitting in the current viewport is a separate, best-effort goal.
 
-- Upload an image.
-- Open a document.
-- Move an object.
-- Save changes.
-- Share a document.
+### P4 — One Component, One Node
 
-A workflow highlights the relevant components and connections while leaving unrelated architecture visible but less prominent. Start and Next each explain one logical interaction: navigate to its context, focus the participants, animate one signal, then hold. The user decides when the next step happens. Completion never loops.
+Repeated appearances share one visual card. Repeated directed endpoint/type relationships share one visual edge, while each authored step remains independently represented in the ordered sequence.
 
-Workflows use the same architecture map and Semantic Zoom navigation.
+### P5 — Flat Workflow Layout
 
-Users can zoom into any part of a workflow to understand what happens inside a component, without losing their place in the scenario.
+Components from any architectural depth coexist in one coordinate system. An explicitly referenced parent is a normal participant, not an instruction to expand. Lightweight ancestry labels supply context without extra executable nodes, grouping edges, or aggregation.
 
-**One architecture. Multiple ways to understand it.**
+### P6 — Stable Workflow Layout
 
----
+Start, Next, Replay, and completion never reposition nodes or recenter the camera. Playback has no automatic hierarchy navigation. Initial framing belongs to workflow selection; manual pan and zoom remain available between steps.
 
-## 2. Core Principles
+### P7 — Full Ordered Step Visibility
 
-### P1 — Simplicity First
+Keep the entire read-only sequence accessible, including step numbers, names, endpoints, and current/completed/upcoming states. A compact scrollable list on mobile must leave a useful canvas. Do not introduce step jumping or a timeline scrubber.
 
-Every architectural level should be understandable without specialized engineering knowledge.
+### P8 — User-Paced Execution
 
-Complexity belongs in the underlying system, not in the user interface.
+One Start/Next action corresponds to one step: focus, signal, arrival feedback, then wait. No autoplay, automatic progression, or looping. Replay is explicit. Switching modes cancels a partial visual action; returning requires explicit input to repeat that same logical step, never silently complete it.
 
-### P2 — Semantic Zoom
+### P9 — Truthful Relationships
 
-Zooming reveals or hides architectural details, not just larger or smaller shapes.
+Draw only explicitly authored workflow interactions validated against the allowed directed relationships. Do not infer runtime dependencies from imports or ancestry, invent intermediary components, or fabricate missing graph data. Invalid references produce an explicit error. Illustrative logical interactions are not packet traces or telemetry.
 
-More complexity should result in more levels of abstraction, not more visible nodes.
+### P10 — Details on Demand
 
-### P3 — Progressive Disclosure
+Only explicitly configured leaves have Inspector. The info action is visible before selection, opens directly, and preserves workflow progress, camera, and selection. Parents and unconfigured leaves have no Inspector; never generate placeholder ownership, links, flags, or metrics.
 
-Show only what is relevant to the current context.
+### P11 — The Author Owns Complexity
 
-Aggregate unnecessary dependencies. Reveal technical details only when requested.
+The architect selects meaningful participants. Architecture Mode manages complexity with hierarchical abstraction; Workflow Mode preserves all authored endpoints. Do not silently remove or aggregate participants to make a workflow look simpler.
 
-### P4 — Spatial Continuity
+### P12 — Minimal UI
 
-Architecture is one connected space.
+Keep the canvas primary, with a compact mode switch, workflow selector, and step list. Avoid dashboards, minimaps, new navigation modes, speed sliders, and large configuration panels. Simplicity and truthful visualization take priority over supporting every topology.
 
-Entering a component should feel like moving inside it. Zooming out should naturally restore the parent context.
+## Shared Design Commitments
 
-Preserve orientation, spatial relationships, and navigation history.
+**Simplicity and progressive disclosure.** Each architecture level should be understandable without specialized knowledge. Aggregate relationships only in Architecture Mode. Technical details belong in Inspector, not protocol labels such as GET, POST, or AUTH on graph edges. Progressive disclosure hides details, not the existence of available information.
 
-### P5 — Canvas-First
+**Spatial continuity and intuitive navigation.** Entering an architectural component should feel like moving inside it. Outward zoom restores its parent context, and breadcrumbs reach ancestors. The workflow camera remains separate. Ordinary workflow pan/zoom changes the viewport, never the participants or logical step.
 
-The architecture map is the primary interface.
+**Restrained, meaningful signals.** Blue means request, green data/file transfer, and orange event/notification. Architecture is static; a workflow animates exactly one current interaction. Signals use adaptive durations of roughly 650-1800 ms with subtle arrival feedback. Respect reduced motion with immediate architecture navigation and a stationary workflow signal. Do not confuse illustrative playback with verified runtime activity.
 
-Keep controls minimal. Use compact breadcrumbs and subtle contextual actions.
+**Show cause and effect honestly.** The list explains the authored execution order. v1.0 executes sequences only; it does not simulate branches or parallel scheduling. Backward connections and repeated interactions do not authorize invented ordering or concurrent execution.
 
-Avoid dashboards, unnecessary panels, minimaps, excessive labels, and configuration controls.
+**Separate models and responsibilities.** Structural components/relationships, authored workflow steps, graph projection/layout, camera/navigation, playback, and optional metadata remain distinct. Do not add a global framework to connect them. Both views use the same public data and Inspector.
 
-### P6 — Intuitive Navigation
+**Context and lifecycle safety.** Each mode retains its own viewport and selection. Hidden views are inert. No playback continues after a mode switch; late callbacks cannot complete another step. Inspector is a floating desktop dialog or mobile bottom sheet outside the canvas, with optional sections, keyboard focus management, and no graph reframe. Close it to resume interaction. Busy workflow phases temporarily hide Inspector actions.
 
-- Click to select.
-- Zoom to explore a selected component.
-- Zoom without selection to inspect the current canvas.
-- Zoom out to return to the parent architecture.
-- Use breadcrumbs to reach ancestors.
+**Public demo safety.** Loom ownership, metrics, flags, and behavior are fictional. Use actual public destinations clearly labeled for their purpose, or omit links. Never include employer-specific architecture, employee identities, internal URLs, secrets, proprietary packages, or actual service measurements.
 
-Provide useful zoom boundaries and subtle discoverability hints.
+**Scale for comprehension.** Architecture may grow through deeper meaningful levels. A selected workflow is an author-curated operation, not a full-system flat graph. Keep every participant and allow pan/zoom rather than silently hiding complexity. Large systems are not yet benchmarked.
 
-### P7 — Living Signals
+**Traffic awareness remains future work.** If introduced later, it belongs to Architecture Mode with defined metrics and measurement windows, consistent colors, and minimal clutter. It is not a third mode or part of the current PoC.
 
-Motion must have meaning. Architecture shows structure. Traffic shows activity. Workflows show behavior.
+## Product Experience
 
-Architecture uses static directional connections. Workflows use small animated colored dots to explain a specific execution. Optional future Traffic Awareness can use aggregated signal frequency or density to show activity.
+A user should be able to understand the overview, explore several architecture levels, switch to a workflow and see its whole participant set, advance the operation at their own pace, inspect optional technical details, and return to their saved architecture context.
 
-- Blue — requests.
-- Green — data and file transfers.
-- Orange — events and notifications.
+## Guiding Rule for New Features
 
-Preserve consistent meanings across all levels and features.
+Every proposal should make the system easier to understand without making the main canvas more complicated. Features that add visual complexity without improving comprehension do not belong in the default experience.
 
-Animations should be smooth, restrained, and easy to follow.
-
-### P8 — Workflows Are Overlays
-
-Workflows do not create separate architecture maps.
-
-They highlight relevant components and connections within the existing architecture.
-
-Unrelated parts of the system become less prominent, without necessarily disappearing.
-
-Closing a workflow restores the normal architecture view.
-
-**A workflow should reveal its path before it starts moving.** Preview its participating components and connections without changing their layout or blocking unrelated exploration.
-
-**Hidden activity should never mean hidden direction.** Distinguish direct participation from activity inside a component, and make the current step discoverable at any level.
-
-### P9 — Show Cause and Effect
-
-A workflow is more than a highlighted path.
-
-It explains the sequence of events that causes an operation to happen.
-
-Support sequential steps, branching, and parallel operations where required.
-
-Do not invent ordering or dependencies that are not supported by the workflow description.
-
-### P10 — Workflows Respect Semantic Zoom
-
-Workflow state and architectural scale are independent.
-
-Zooming changes the amount of detail shown, not the underlying workflow.
-
-The user should be able to explore an operation at different architectural levels while preserving its logical context and progress.
-
-**The user explores the system; the workflow guides, but never takes control.** Start and Next explicitly authorize navigation to one interaction through the shared hierarchy. Camera movement finishes before a signal begins. Between completed steps, manual exploration preserves workflow progress; the next action finds the next interaction from the user's current location.
-
-### P11 — Traffic Awareness Without Clutter
-
-**How much activity moves through the system?**
-
-Traffic Awareness is an optional future capability of the Architecture layer, not a third core layer. It is not implemented in this iteration. Aggregated traffic intensity can be represented through the frequency or density of animated signals.
-
-Where meaningful, client components may display their share of traffic as a percentage.
-
-Keep the same signal colors and connection styles.
-
-Do not introduce a separate Sankey graph or complex traffic dashboard.
-
-Only present quantitative values when the underlying metric and measurement period are defined.
-
-### P12 — Details on Demand
-
-Keep the main canvas free from low-level technical labels such as GET, POST, AUTH, and protocol names.
-
-Detailed information belongs in explicit contextual actions rather than labels on the map.
-
-### P13 — Architecture and Behavior Are Separate Models
-
-Maintain separate representations for:
-
-- Architectural components and relationships.
-- Workflow events, dependencies, and execution order.
-- Traffic measurements and their time windows.
-- Visual navigation and animation state.
-
-These models should work together without becoming tightly coupled.
-
-### P14 — Explain, Don't Mislead
-
-Clearly distinguish illustrative workflows, inferred interactions, and verified runtime information.
-
-Workflow dots represent a simulated logical execution unless explicitly identified as verified runtime information.
-
-Traffic measurements must not be confused with simulated workflow playback.
-
-### P15 — Scale Without Visual Complexity
-
-The architecture may contain thousands of components and relationships.
-
-Only render and emphasize what is necessary for the current level and selected task.
-
-Optimize for human comprehension rather than displaying the maximum possible information.
-
-### P16 — Optional Details
-
-Component Inspector presents metadata explicitly supplied by the architecture author. Details are optional; never generate placeholder ownership, links, flags or metrics. Authors attach entries by component ID in a separate details JSON. Supported fields include summary, owner, source code, documentation, consumer component IDs, feature flags, metric descriptions, tests and related resources. Only populated, valid sections appear.
-
-### P17 — Leaf Components Only
-
-Only terminal components with valid authored details expose Inspector. Their subtle info action is visible whenever the component is visible and interactive, regardless of selection. Containers remain architectural navigation elements and never expose Inspector. A leaf without configured details has no info action. Clicking the info button opens details directly; clicking the card body only selects.
-
-### P18 — Details Stay Outside the Canvas
-
-Use a compact floating dialog on desktop and a scrollable bottom sheet on mobile. Keep technical information outside the graph; use simple content and progressive disclosure rather than dashboards, tabs or raw configuration.
-
-### P19 — Context Preservation
-
-Opening Inspector from an unselected component must not select it or clear another selection. Opening and closing preserve the architectural level, camera, zoom, breadcrumbs, selection (including no selection), history and workflow state. Close or Escape restores keyboard focus. While open, the dialog owns interaction; closing resumes exploration or guided steps. Its action is unavailable during guided navigation, focus and signal playback. Inspector does not introduce a navigation mode or change Semantic Zoom.
-
-### P20 — Public Demo Safety
-
-The public demo uses fictional Loom metadata and team names, with no employer-specific architecture, private URLs, people, secrets or proprietary documentation. Use actual public destinations clearly labeled for their purpose, or omit links. Flags and metrics explain possible concepts; they do not imply live integrations.
-
-### P21 — Discoverability Before Interaction
-
-Users should recognize which components have additional information without selecting each one first. Progressive Disclosure hides detailed content, not its existence. Keep the info affordance subtle, visible and consistent; details remain hidden until explicitly requested.
-
----
-
-## 3. Product Experience
-
-A user should be able to:
-
-1. Open an unfamiliar system and understand its main architectural areas.
-2. Zoom into any relevant component.
-3. See how components communicate.
-4. Select a workflow and watch how an operation moves through the architecture.
-5. Zoom into a participating component while preserving workflow context.
-6. Understand which parts of the system are involved.
-7. Inspect technical details when needed.
-8. Return to the overall architecture without getting lost.
-
-No advanced training should be required.
-
-## 4. Guiding Rule for New Features
-
-Every proposed feature should answer two questions:
-
-1. Does it make the system easier to understand?
-2. Can it be implemented without making the main canvas more complicated?
-
-If it adds visual complexity without improving comprehension, it does not belong in the default experience.
-
-**One canvas. Two core layers. Progressive understanding.**
+**One product. Two perspectives. No hidden participants.**
