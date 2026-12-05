@@ -634,3 +634,18 @@ button:focus-visible {
     max-height: min(60dvh, 480px);
   }
 }
+
+/* Both canvases retain their dimensions while inactive; only one is interactive. */
+.explorer-app { height: 100dvh; position: relative; overflow: hidden; }
+.mode-selector { height: 58px; display: flex; align-items: center; gap: 4px; padding: 8px 24px; border-bottom: 1px solid #d9e0e6; background: #fff; }
+.mode-selector button { border: 1px solid transparent; border-radius: 7px; background: transparent; padding: 8px 12px; font-size: 12px; cursor: pointer; }
+.mode-selector button[aria-pressed="true"] { background: #e9f1fc; border-color: #c7d6e8; color: #315c8c; }
+.mode-panel { position: absolute; inset: 58px 0 0; }
+.mode-panel[aria-hidden="true"] { visibility: hidden; pointer-events: none; }
+.mode-panel > .canvas, .workflow-explorer { height: 100%; min-height: 0; }
+.workflow-explorer { position: relative; }
+.workflow-empty { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; text-align: center; }
+.workflow-empty h1 { font-size: 22px; font-weight: 600; margin: 0; }
+.workflow-empty p { color: #627487; max-width: 330px; }
+.workflow-empty select { font: inherit; padding: 9px; background: white; border: 1px solid #c7d6e8; border-radius: 7px; }
+@media(max-width: 660px) { .mode-selector { padding: 8px 8px; gap: 2px; } .mode-selector button { padding: 8px; font-size: 11px; flex: 1; } }
