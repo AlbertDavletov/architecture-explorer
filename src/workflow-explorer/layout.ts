@@ -1,77 +1,64 @@
 import type { Rect } from '@xyflow/react'
 import type { Place, Size } from '../graph/layout'
-import { route } from '../graph/routing'
 import type { WorkflowGraph } from './projection'
+import { flowPlaces } from './placement'
+import { routeWorkflow } from './routing'
+import type { Point } from './geometry'
+export { WORKFLOW_CARD } from './placement'
 
-export const WORKFLOW_CARD = { width: 224, height: 112 }
-
-// First appearance orders unique participants. Alternating rows keep successive
-// interactions close. Coordinates and corridors depend on the graph, never on a step.
 export function layoutWorkflow(graph: WorkflowGraph, compact: boolean) {
-  const columns = Math.min(compact ? 2 : 3, Math.max(1, graph.nodes.length))
-  const places = new Map<string, Place>()
-  graph.nodes.forEach((node, i) => {
-    const row = Math.floor(i / columns)
-    const column = row % 2 ? columns - 1 - (i % columns) : i % columns
-    const box = {
-      x: column * (WORKFLOW_CARD.width + 72),
-      y: row * (WORKFLOW_CARD.height + 72),
-      ...WORKFLOW_CARD,
-    }
-    places.set(node.id, { box, inside: box, scale: 1, childScale: 1 })
-  })
-  const ordered = graph.edges.map((e) => e.id).sort()
-  const edges = graph.edges.map((edge) => {
-    const from = places.get(edge.from)!,
-      to = places.get(edge.to)!
-    const backwards =
-      from.box.y > to.box.y ||
-      (from.box.y === to.box.y && from.box.x > to.box.x)
-    const source = backwards ? to : from,
-      target = backwards ? from : to
-    const channel =
-      ordered.length > 1
-        ? -10 + (20 * ordered.indexOf(edge.id)) / (ordered.length - 1)
-        : 0
-    return {
-      ...edge,
-      backwards,
-      source: backwards ? edge.to : edge.from,
-      target: backwards ? edge.from : edge.to,
-      origin: source.box,
-      route: route(source, target, false, 0, channel)!,
-    }
-  })
-  const points = [...places.values()].flatMap((p) => [
-    [p.box.x, p.box.y],
-    [p.box.x + p.box.width, p.box.y + p.box.height],
-  ])
-  for (const edge of edges)
-    for (const [x, y] of edge.route)
-      points.push([edge.origin.x + x, edge.origin.y + y])
-  const xs = points.map((p) => p[0]),
-    ys = points.map((p) => p[1])
-  const y = Math.min(0, ...ys)
-  // Balance routing gutters around the cards. At the readable zoom floor,
-  // prefer centered participants rather than shifting them for one return edge.
-  const cardRight = Math.max(
-    0,
-    ...[...places.values()].map((p) => p.box.x + p.box.width),
-  )
-  const gutter = Math.max(
-    0,
-    -Math.min(0, ...xs),
-    Math.max(0, ...xs) - cardRight,
-  )
-  const bounds: Rect = {
-    x: -gutter,
-    y,
-    width: cardRight + gutter * 2,
-    height: Math.max(0, ...ys) - y,
-  }
-  return { places, edges, bounds }
+  return routedLayout(graph, flowPlaces(graph, compact))
 }
 export type WorkflowLayout = ReturnType<typeof layoutWorkflow>
+
+export function routedLayout(graph: WorkflowGraph, places: Map<string, Place>) {
+  const paths: Point[][] = [],
+    boxes = [...places.values()].map((p) => p.box)
+  const edges = graph.edges.map((e, i) => {
+    const from = places.get(e.from)!.box,
+      to = places.get(e.to)!.box
+    const backwards = from.y > to.y || (from.y === to.y && from.x > to.x)
+    const origin = backwards ? to : from
+    const path = routeWorkflow(
+      origin,
+      backwards ? from : to,
+      boxes,
+      (i - (graph.edges.length - 1) / 2) *
+        Math.min(12, 48 / Math.max(1, graph.edges.length - 1)),
+      paths,
+    )
+    paths.push(path)
+    return {
+      ...e,
+      backwards,
+      source: backwards ? e.to : e.from,
+      target: backwards ? e.from : e.to,
+      origin,
+      route: path.map(([x, y]) => [x - origin.x, y - origin.y]),
+    }
+  })
+  const points = [
+    ...boxes.flatMap((b) => [
+      [b.x, b.y],
+      [b.x + b.width, b.y + b.height],
+    ]),
+    ...paths.flat(),
+  ]
+  const xs = points.map((p) => p[0]),
+    ys = points.map((p) => p[1]),
+    x = Math.min(0, ...xs),
+    y = Math.min(0, ...ys)
+  return {
+    places,
+    edges,
+    bounds: {
+      x,
+      y,
+      width: Math.max(0, ...xs) - x,
+      height: Math.max(0, ...ys) - y,
+    },
+  }
+}
 
 export function workflowViewport(bounds: Rect, size: Size) {
   const zoom = Math.max(
