@@ -579,6 +579,9 @@ button:focus-visible {
   inset: 58px 0 0;
 }
 .mode-panel[aria-hidden='true'] {
+  /* React Flow nodes explicitly set visibility: visible. Hide the entire
+     composited panel without changing its dimensions or unmounting it. */
+  opacity: 0;
   visibility: hidden;
   pointer-events: none;
 }
