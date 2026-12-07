@@ -46,6 +46,8 @@ Components from any architectural depth coexist in one coordinate system. An exp
 
 Start, Next, Replay, and completion never reposition nodes or recenter the camera. Playback has no automatic hierarchy navigation. Initial framing belongs to workflow selection; manual pan and zoom remain available between steps.
 
+Use authored connections to place workflow participants close together, with a clear initial left-to-right interaction. Architectural ownership stays visible in ancestry labels. Prefer measured improvements in crossings, route length, and framing over decorative grouping; preserve every participant even when the viewport requires panning. The v1.1 comparison and routing limitations are documented in [Workflow layout](WORKFLOW_LAYOUT.md).
+
 ### P7 — Full Ordered Step Visibility
 
 Keep the entire read-only sequence accessible, including step numbers, names, endpoints, and current/completed/upcoming states. A compact scrollable list on mobile must leave a useful canvas. Do not introduce step jumping or a timeline scrubber.
