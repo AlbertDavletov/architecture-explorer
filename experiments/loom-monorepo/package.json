@@ -1,0 +1,39 @@
+{
+  "name": "loom-scanner-fixture",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "apps/desktop",
+    "apps/mobile",
+    "apps/web",
+    "packages/assets/catalog",
+    "packages/assets/processing",
+    "packages/assets/uploads",
+    "packages/client-api",
+    "packages/collaboration/live-sessions",
+    "packages/collaboration/notifications",
+    "packages/editor/authoring",
+    "packages/editor/document-state",
+    "packages/editor/history",
+    "packages/editor/interface",
+    "packages/editor/rendering/composition",
+    "packages/editor/rendering/image-layers",
+    "packages/editor/rendering/scene-graph",
+    "packages/editor/rendering/text-layout",
+    "packages/services/api-gateway",
+    "packages/services/document-service",
+    "packages/storage/documents",
+    "packages/storage/files"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node test/verify.mjs && node --test test/workflows.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

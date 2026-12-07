@@ -1,0 +1,15 @@
+{
+  "name": "@loom/scene-graph",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@loom/composition": "0.0.0",
+    "@loom/image-layers": "0.0.0",
+    "@loom/text-layout": "0.0.0"
+  }
+}

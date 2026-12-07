@@ -1,0 +1,16 @@
+{
+  "name": "@loom/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@loom/client-api": "0.0.0",
+    "@loom/document-state": "0.0.0",
+    "@loom/interface": "0.0.0",
+    "@loom/scene-graph": "0.0.0"
+  }
+}
