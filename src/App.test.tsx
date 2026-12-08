@@ -11,19 +11,6 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { FOCUS_DWELL } from './workflows/useWorkflow'
 import App from './App'
 
-// Exercise actual mode composition, workflow UI/engine, node/edge rendering, and
-// Inspector. Navigation itself has dedicated real-store tests and browser coverage.
-vi.mock('./graph/ArchitectureExplorer', () => ({
-  ArchitectureExplorer: ({ active }: { active: boolean }) => {
-    const [level, setLevel] = useState('System overview')
-    return (
-      <section aria-label="Architecture canvas" data-active={active}>
-        <button onClick={() => setLevel('Rendering')}>Enter test level</button>
-        <p>{level}</p>
-      </section>
-    )
-  },
-}))
 vi.mock('@xyflow/react', () => ({
   Position: { Left: 'left', Right: 'right', Top: 'top', Bottom: 'bottom' },
   Handle: () => null,
@@ -128,152 +115,123 @@ afterEach(() => {
     originalLength ?? { configurable: true, value: undefined },
   )
 })
-const mode = (name: string) =>
-  fireEvent.click(screen.getByRole('button', { name }))
 const select = (id: string) =>
-  fireEvent.change(screen.getByRole('combobox', { name: 'Workflow' }), {
-    target: { value: id },
-  })
-const phase = () =>
-  screen.getByRole('region', { name: 'Workflow Explorer workspace' }).dataset
-    .phase
-const focus = () =>
-  act(async () => {
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: id } })
+const phase = () => document.querySelector('main')!.dataset.phase
+const finishStep = async (label: string) => {
+  fireEvent.click(screen.getByRole('button', { name: label }))
+  await act(async () => {
     await vi.advanceTimersByTimeAsync(FOCUS_DWELL)
   })
-it('opens Architecture first, shows an empty Workflow selector, and retains Architecture context', () => {
+  expect(document.querySelectorAll('.traveler')).toHaveLength(1)
+  fireEvent.animationEnd(document.querySelector('.traveler')!)
+}
+it('retains one mounted atlas and camera through all workflow selections and overview', () => {
   render(<App />)
-  expect(
-    screen
-      .getByRole('button', { name: 'Architecture Explorer' })
-      .getAttribute('aria-pressed'),
-  ).toBe('true')
-  expect(screen.queryByRole('combobox')).toBeNull()
-  fireEvent.click(screen.getByText('Enter test level'))
-  mode('Workflow Explorer')
-  expect(phase()).toBe('selecting')
-  expect(screen.queryByTestId('flow')).toBeNull()
-  expect(screen.queryByRole('button', { name: 'Start' })).toBeNull()
-  expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([
-    'Choose a workflow',
-    'Upload an image',
-    'Open a document',
-    'Save changes',
-  ])
-  mode('Architecture Explorer')
-  expect(screen.getByText('Rendering')).toBeTruthy()
-  expect(
-    screen.getByRole('region', { name: 'Architecture canvas' }).dataset.active,
-  ).toBe('true')
-})
-it('renders participants and the complete read-only list, then retains preview and selection across modes', () => {
-  render(<App />)
-  mode('Workflow Explorer')
-  select('upload-image')
-  expect(document.querySelectorAll('[data-node]')).toHaveLength(5)
-  const list = screen.getByRole('list', { name: 'Workflow steps' })
-  expect(within(list).getAllByRole('listitem')).toHaveLength(5)
-  expect(within(list).queryByRole('button')).toBeNull()
-  expect(phase()).toBe('preview')
-  fireEvent.click(screen.getByRole('button', { name: 'Catalog' }))
+  const flow = screen.getByTestId('flow')
   fireEvent.click(screen.getByText('Pan test canvas'))
-  const view = screen.getByTestId('flow').dataset.view
-  act(() => vi.advanceTimersByTime(60000))
+  const view = flow.dataset.view
+  expect(phase()).toBe('overview')
+  expect(document.querySelectorAll('.atlas-node')).toHaveLength(15)
   expect(document.querySelector('.traveler')).toBeNull()
-  mode('Architecture Explorer')
-  mode('Workflow Explorer')
-  expect(phase()).toBe('preview')
-  expect(
-    screen
-      .getByRole('button', { name: 'Catalog' })
-      .getAttribute('aria-pressed'),
-  ).toBe('true')
-  expect(screen.getByTestId('flow').dataset.view).toBe(view)
+  for (const id of [
+    'upload-image',
+    'open-document',
+    'save-changes',
+    '',
+    'upload-image',
+  ]) {
+    select(id)
+    expect(screen.getByTestId('flow')).toBe(flow)
+    expect(flow.dataset.view).toBe(view)
+    expect(document.querySelectorAll('.atlas-node')).toHaveLength(15)
+    expect(phase()).toBe(id ? 'preview' : 'overview')
+    if (id)
+      expect(
+        document.querySelectorAll('.atlas-node.dimmed').length,
+      ).toBeGreaterThan(0)
+  }
 })
-it('cancels an active mode switch without autoplay and repeats the interrupted step', async () => {
+it.each([
+  ['upload-image', 5],
+  ['open-document', 6],
+  ['save-changes', 6],
+])('completes %s one action at a time and replays', async (id, count) => {
   render(<App />)
-  mode('Workflow Explorer')
+  select(id as string)
+  for (let i = 0; i < Number(count); i++) {
+    await finishStep(i === 0 ? 'Start' : 'Next')
+    expect(document.querySelectorAll('[data-state=completed]')).toHaveLength(
+      i + 1,
+    )
+    expect(document.querySelector('.traveler')).toBeNull()
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60000)
+    })
+    expect(document.querySelectorAll('[data-state=completed]')).toHaveLength(
+      i + 1,
+    )
+  }
+  expect(phase()).toBe('completed')
+  await finishStep('Replay')
+  expect(document.querySelectorAll('[data-state=completed]')).toHaveLength(1)
+})
+it('cancels a moving signal and ignores its stale completion when switching workflows', async () => {
+  render(<App />)
   select('upload-image')
   fireEvent.click(screen.getByText('Start'))
-  await focus()
-  expect(phase()).toBe('animating')
-  expect(
-    (screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement)
-      .disabled,
-  ).toBe(true)
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(FOCUS_DWELL)
+  })
   const stale = document.querySelector('.traveler')!
-  const view = screen.getByTestId('flow').dataset.view
-  mode('Architecture Explorer')
-  act(() => {
-    fireEvent.animationEnd(stale)
-    vi.advanceTimersByTime(60000)
-  })
-  mode('Workflow Explorer')
-  expect(phase()).toBe('paused')
-  expect(document.querySelector('.traveler')).toBeNull()
-  expect(screen.getByTestId('flow').dataset.view).toBe(view)
-  fireEvent.click(screen.getByText('Start'))
-  await focus()
-  fireEvent.animationEnd(document.querySelector('.traveler')!)
-  expect(phase()).toBe('waiting')
-  expect(screen.getByRole('status').textContent).toBe('1 / 5')
-})
-it('supports changing workflows while busy, Escape cancellation, and selector focus return', async () => {
-  render(<App />)
-  mode('Workflow Explorer')
-  select('upload-image')
-  fireEvent.click(screen.getByText('Start'))
-  await focus()
-  expect((screen.getByRole('combobox') as HTMLSelectElement).disabled).toBe(
-    false,
-  )
   select('open-document')
-  act(() => vi.advanceTimersByTime(60000))
+  fireEvent.animationEnd(stale)
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(60000)
+  })
   expect(phase()).toBe('preview')
-  expect(document.querySelectorAll('[data-node]')).toHaveLength(6)
+  expect(document.querySelectorAll('[data-state=completed]')).toHaveLength(0)
   expect(document.querySelector('.traveler')).toBeNull()
-  const windowEscape = vi.fn()
-  window.addEventListener('keydown', windowEscape)
-  fireEvent.keyDown(screen.getByRole('button', { name: 'Close workflow' }), {
-    key: 'Escape',
-  })
-  expect(windowEscape).not.toHaveBeenCalled()
-  window.removeEventListener('keydown', windowEscape)
-  expect(phase()).toBe('selecting')
-  expect(document.activeElement).toBe(screen.getByRole('combobox'))
-  expect(screen.queryByTestId('flow')).toBeNull()
+  await finishStep('Start')
+  expect(document.querySelectorAll('[data-state=completed]')).toHaveLength(1)
 })
-it('opens leaf details directly without changing workflow, selection, or camera', async () => {
+it('inspects canonical parent and leaf components without losing camera, selection or progress', async () => {
   render(<App />)
-  mode('Workflow Explorer')
-  select('upload-image')
-  expect(screen.queryByRole('button', { name: 'Inspect Catalog' })).toBeNull()
-  fireEvent.click(screen.getByRole('button', { name: 'Catalog' }))
-  fireEvent.click(screen.getByText('Pan test canvas'))
-  fireEvent.click(screen.getByText('Start'))
-  await focus()
-  fireEvent.animationEnd(document.querySelector('.traveler')!)
-  const view = screen.getByTestId('flow').dataset.view,
-    state = phase()
-  const info = screen.getByRole('button', { name: 'Inspect Processing' })
-  fireEvent.click(info)
-  expect(screen.getByRole('dialog', { name: 'Processing' })).toBeTruthy()
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Close component details' }),
-  )
-  expect(phase()).toBe(state)
-  expect(screen.getByRole('status').textContent).toBe('1 / 5')
-  expect(screen.getByTestId('flow').dataset.view).toBe(view)
-  expect(
-    screen
-      .getByRole('button', { name: 'Catalog' })
-      .getAttribute('aria-pressed'),
-  ).toBe('true')
-  expect(document.activeElement).toBe(info)
   select('open-document')
-  expect(screen.queryByRole('button', { name: 'Inspect Rendering' })).toBeNull()
-  expect(
-    screen.queryByRole('button', { name: 'Explore inside Rendering' }),
-  ).toBeNull()
-  expect(screen.getByRole('button', { name: 'Inspect Documents' })).toBeTruthy()
+  await finishStep('Start')
+  fireEvent.click(screen.getByText('Pan test canvas'))
+  const view = screen.getByTestId('flow').dataset.view
+  for (const name of ['Rendering', 'Documents']) {
+    const trigger = screen.getByRole('button', { name })
+    fireEvent.click(trigger)
+    const dialog = screen.getByRole('dialog', { name })
+    expect(within(dialog).getByText('In Open a document')).toBeTruthy()
+    expect(within(dialog).queryByText(/placeholder|unknown owner/i)).toBeNull()
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Close component details' }),
+    )
+    expect(screen.getByTestId('flow').dataset.view).toBe(view)
+    expect(document.querySelectorAll('[data-state=completed]')).toHaveLength(1)
+    expect(trigger.getAttribute('aria-pressed')).toBe('true')
+    expect(document.activeElement).toBe(trigger)
+  }
+})
+it('uses static reduced-motion feedback and still waits for the next explicit action', async () => {
+  vi.stubGlobal('matchMedia', () => ({
+    matches: true,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }))
+  render(<App />)
+  select('upload-image')
+  fireEvent.click(screen.getByText('Start'))
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(10)
+  })
+  expect(document.querySelectorAll('.traveler.reduced')).toHaveLength(1)
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(60000)
+  })
+  expect(phase()).toBe('waiting')
+  expect(document.querySelectorAll('[data-state=completed]')).toHaveLength(1)
 })

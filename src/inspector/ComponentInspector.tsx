@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { components, type Component } from '../model/architecture'
 import type { ComponentDetails, Resource, Description } from './model'
@@ -31,14 +31,20 @@ function Descriptions({ items }: { items: Description[] }) {
 
 export function ComponentInspector({
   component,
-  details,
+  details = {},
   trigger,
   onClose,
+  placement = 'anchor',
+  context,
+  children,
 }: {
   component: Component
-  details: ComponentDetails
+  details?: ComponentDetails
   trigger: HTMLButtonElement
   onClose: () => void
+  placement?: 'anchor' | 'right'
+  context?: string
+  children?: ReactNode
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
@@ -59,7 +65,7 @@ export function ComponentInspector({
         gap = 16
       let left = window.innerWidth - width - margin
       let top = margin
-      if (anchor) {
+      if (anchor && placement === 'anchor') {
         if (anchor.right + gap + width <= window.innerWidth - margin) {
           left = anchor.right + gap
           top = anchor.top
@@ -88,7 +94,7 @@ export function ComponentInspector({
       panel.close()
       if (trigger.isConnected) trigger.focus({ preventScroll: true })
     }
-  }, [trigger])
+  }, [trigger, placement])
   return createPortal(
     <dialog
       ref={dialog}
@@ -122,6 +128,7 @@ export function ComponentInspector({
         </button>
       </header>
       <div className="inspector-content">
+        {context && <p className="inspector-context">{context}</p>}
         <p id="inspector-summary">{details.summary ?? component.description}</p>
         {details.owner && (
           <p>
@@ -175,6 +182,7 @@ export function ComponentInspector({
             <Links items={details.resources} />
           </details>
         )}
+        {children}
       </div>
     </dialog>,
     document.body,

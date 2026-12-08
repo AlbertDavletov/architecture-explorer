@@ -1,0 +1,359 @@
+.atlas-app {
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: 304px minmax(0, 1fr);
+  grid-template-rows: 64px minmax(0, 1fr);
+  background: #f7f9fc;
+  color: #253342;
+}
+.atlas-header {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px;
+  background: white;
+  border-bottom: 1px solid #dce3eb;
+  z-index: 4;
+}
+.atlas-header > strong {
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+.atlas-logo {
+  display: grid;
+  place-items: center;
+  color: #426a99;
+}
+.atlas-badge {
+  font-size: 11px;
+  color: #60748b;
+  border: 1px solid #dce3eb;
+  border-radius: 20px;
+  padding: 4px 9px;
+}
+.atlas-note {
+  margin-left: auto;
+  font-size: 12px;
+  color: #75869a;
+}
+.atlas-storyboard {
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border-right: 1px solid #dce3eb;
+  min-height: 0;
+  z-index: 3;
+}
+.atlas-story-intro {
+  padding: 24px 20px 16px;
+  border-bottom: 1px solid #e6ebf1;
+}
+.atlas-eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  color: #73849a;
+  display: block;
+  margin-bottom: 16px;
+}
+.atlas-story-intro label {
+  display: block;
+  font-size: 11px;
+  color: #60748b;
+  margin-bottom: 6px;
+}
+.atlas-story-intro select {
+  width: 100%;
+  border: 1px solid #cad5e2;
+  background: white;
+  color: #253342;
+  border-radius: 8px;
+  padding: 9px;
+  font: inherit;
+}
+.atlas-story-intro h1 {
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+  margin: 22px 0 10px;
+}
+.atlas-story-intro p {
+  color: #697b8e;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0;
+}
+.atlas-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+.atlas-actions button {
+  min-width: 76px;
+  padding: 8px 16px;
+}
+.atlas-actions [role='status'] {
+  font-size: 12px;
+  color: #697b8e;
+}
+.atlas-storyboard .workflow-steps {
+  flex: 1;
+  padding: 10px 12px;
+  min-height: 0;
+}
+.atlas-storyboard .workflow-steps li {
+  padding: 12px 6px;
+}
+.atlas-storyboard .workflow-steps .step-title {
+  display: block;
+}
+.atlas-storyboard .workflow-steps .step-title > span {
+  display: block;
+  margin-top: 3px;
+}
+.atlas-storyboard footer {
+  padding: 12px 20px;
+  font-size: 10px;
+  color: #7b8b9c;
+  border-top: 1px solid #edf1f5;
+}
+.atlas-overview-note {
+  padding: 28px 20px;
+  flex: 1;
+  color: #7b8b9c;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.atlas-overview-note h2 {
+  font-size: 15px;
+  color: #536a84;
+}
+.atlas-canvas {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background-color: #f7f9fc;
+}
+.atlas-map-caption {
+  position: absolute;
+  top: 16px;
+  left: 22px;
+  pointer-events: none;
+  color: #526a83;
+  font-size: 12px;
+  background: #f7f9fce8;
+  padding: 4px 7px;
+  border-radius: 6px;
+}
+.atlas-map-caption span {
+  display: block;
+  font-size: 10px;
+  color: #7b8b9c;
+  margin-top: 3px;
+}
+.atlas-region {
+  width: 100%;
+  height: 100%;
+  border: 1px solid #d6e0eb;
+  border-radius: 16px;
+  background: #eef3f880;
+  padding: 16px 20px;
+  pointer-events: none;
+}
+.atlas-region strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: #4e6783;
+}
+.atlas-region > span {
+  font-size: 10px;
+  color: #8b9aab;
+  display: block;
+  margin-top: 3px;
+}
+.atlas-node {
+  pointer-events: auto;
+  width: 208px;
+  height: 96px;
+  background: white;
+  border: 1px solid #b8c8d9;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 14px;
+  box-shadow: 0 2px 4px #243b5210;
+  color: #253342;
+  cursor: pointer;
+  transition:
+    opacity 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.atlas-node > span:last-child {
+  min-width: 0;
+}
+.atlas-node strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.35px;
+  line-height: 1.2;
+}
+.atlas-node small {
+  display: block;
+  font-size: 10px;
+  color: #8090a2;
+  line-height: 1.35;
+  margin-top: 7px;
+}
+.atlas-node-icon {
+  padding: 5px;
+  border-radius: 7px;
+  background: #e9f1fd;
+  color: #4c7db6;
+  flex-shrink: 0;
+  display: flex;
+}
+.atlas-node.teal .atlas-node-icon {
+  background: #e8f3f0;
+  color: #448d87;
+}
+.atlas-node.dimmed {
+  opacity: 0.48;
+}
+.atlas-node.current,
+.atlas-node.selected {
+  border-color: #456f9d;
+  box-shadow: 0 0 0 2px #456f9d22;
+}
+.atlas-node.arriving {
+  border-color: #2f9a79;
+  box-shadow: 0 0 0 4px #2f9a7922;
+}
+.atlas-node:hover:not(:disabled) {
+  border-color: #6289b4;
+}
+.atlas-node:disabled {
+  cursor: default;
+}
+.atlas-node:focus-visible {
+  outline: 3px solid #5383bd;
+  outline-offset: 4px;
+}
+.atlas-participation {
+  border-top: 1px solid #e8edf1;
+  margin-top: 14px;
+  padding-top: 10px;
+}
+.atlas-participation h3 {
+  font-size: 12px;
+  margin: 0;
+}
+.inspector-context {
+  font-size: 11px;
+  color: #71859c;
+}
+@media (max-width: 700px) {
+  .atlas-app {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 56px minmax(190px, 1fr) minmax(170px, 38%);
+  }
+  .atlas-header {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .atlas-header > strong {
+    font-size: 15px;
+  }
+  .atlas-note {
+    display: none;
+  }
+  .atlas-badge {
+    font-size: 9px;
+  }
+  .atlas-canvas {
+    grid-row: 2;
+  }
+  .atlas-storyboard {
+    grid-row: 3;
+    border-right: 0;
+    border-top: 1px solid #dce3eb;
+  }
+  .atlas-story-intro {
+    padding: 8px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .atlas-eyebrow,
+  .atlas-story-intro label,
+  .atlas-story-intro > p,
+  .atlas-story-intro h1,
+  .atlas-storyboard footer {
+    display: none;
+  }
+  .atlas-story-intro select {
+    padding: 7px;
+    flex: 1;
+    min-width: 170px;
+  }
+  .atlas-actions {
+    margin: 0;
+    gap: 8px;
+  }
+  .atlas-actions button {
+    min-width: 54px;
+    padding: 7px 10px;
+  }
+  .atlas-actions [role='status'] {
+    font-size: 10px;
+  }
+  .atlas-storyboard .workflow-steps {
+    padding: 4px 10px;
+  }
+  .atlas-storyboard .workflow-steps li {
+    padding: 6px;
+  }
+  .atlas-storyboard .workflow-steps .step-title {
+    display: flex;
+  }
+  .atlas-storyboard .workflow-steps .step-title > span {
+    margin: 0;
+  }
+  .atlas-overview-note {
+    padding: 12px;
+    font-size: 11px;
+  }
+  .atlas-overview-note svg,
+  .atlas-overview-note h2 {
+    display: none;
+  }
+  .atlas-overview-note p {
+    margin: 0 0 6px;
+  }
+  .atlas-canvas .legend {
+    font-size: 10px;
+    padding: 5px 8px;
+    gap: 10px;
+    bottom: 10px;
+    left: 10px;
+  }
+  .atlas-map-caption {
+    top: 8px;
+    left: 8px;
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas-node {
+    transition: none;
+  }
+}
