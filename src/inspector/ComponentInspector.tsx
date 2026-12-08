@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { components, type Component } from '../model/architecture'
 import type { ComponentDetails, Resource, Description } from './model'
+import { avoidTrigger } from './placement'
 
 function Links({ items }: { items: Resource[] }) {
   return (
@@ -42,7 +43,7 @@ export function ComponentInspector({
   details?: ComponentDetails
   trigger: HTMLButtonElement
   onClose: () => void
-  placement?: 'anchor' | 'right'
+  placement?: 'anchor' | 'right' | 'avoid-trigger'
   context?: string
   children?: ReactNode
 }) {
@@ -65,6 +66,15 @@ export function ComponentInspector({
         gap = 16
       let left = window.innerWidth - width - margin
       let top = margin
+      if (placement === 'avoid-trigger') {
+        const p = avoidTrigger(
+          trigger.getBoundingClientRect(),
+          { width, height },
+          { width: window.innerWidth, height: window.innerHeight },
+        )
+        left = p.x
+        top = p.y
+      }
       if (anchor && placement === 'anchor') {
         if (anchor.right + gap + width <= window.innerWidth - margin) {
           left = anchor.right + gap

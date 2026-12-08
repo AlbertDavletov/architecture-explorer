@@ -1,0 +1,65 @@
+{
+  "spacing": {
+    "paddingX": 24,
+    "paddingTop": 72,
+    "paddingBottom": 24,
+    "columnGap": 72,
+    "rowGap": 72
+  },
+  "regions": [
+    {
+      "id": "client",
+      "name": "Client application",
+      "x": 0,
+      "y": 0,
+      "columns": 1,
+      "members": ["shell"],
+      "description": "Web workspace"
+    },
+    {
+      "id": "editor",
+      "name": "Editor subsystems",
+      "x": 0,
+      "y": 224,
+      "columns": 2,
+      "members": ["ui", "authoring", "rendering", "document-state", "history"],
+      "description": "Working document"
+    },
+    {
+      "id": "services",
+      "name": "Application services",
+      "x": 584,
+      "y": 0,
+      "columns": 1,
+      "members": ["gateway", "document-service"],
+      "description": "Requests & documents"
+    },
+    {
+      "id": "assets",
+      "name": "Asset services",
+      "x": 888,
+      "y": 0,
+      "columns": 1,
+      "members": ["uploads", "processing", "catalog"],
+      "description": "Images & previews"
+    },
+    {
+      "id": "storage",
+      "name": "Storage",
+      "x": 584,
+      "y": 392,
+      "columns": 1,
+      "members": ["records", "files"],
+      "description": "Saved models & files"
+    },
+    {
+      "id": "collaboration",
+      "name": "Collaboration",
+      "x": 888,
+      "y": 560,
+      "columns": 1,
+      "members": ["sessions", "notifications"],
+      "description": "Sessions & notifications"
+    }
+  ]
+}

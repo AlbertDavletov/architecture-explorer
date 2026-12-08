@@ -3,6 +3,8 @@ import type { Atlas } from './model'
 import type { WorkflowGraph } from '../workflow-explorer/projection'
 import type { WorkflowPlayback } from '../workflows/useWorkflow'
 import { workflowScene } from '../workflow-explorer/scene'
+import { artifactMarkers } from './artifacts/markers'
+import type { ArtifactTimeline } from './artifacts/model'
 
 export function atlasScene(
   atlas: Atlas,
@@ -10,7 +12,9 @@ export function atlasScene(
   playback: WorkflowPlayback,
   selected: string | undefined,
   inspect: (id: string, trigger: HTMLButtonElement) => void,
+  artifact?: ArtifactTimeline,
 ) {
+  const markers = artifactMarkers(artifact, playback.completedCount)
   const scene = workflowScene(
     { ...atlas.graph, steps: workflow?.steps ?? [] },
     atlas.layout,
@@ -45,20 +49,12 @@ export function atlasScene(
           ...n.data,
           group: atlas.membership.get(n.id),
           inspect,
+          markers: markers.get(n.id) ?? [],
           emphasis:
             workflow && !participants.has(n.id) ? 'dimmed' : n.data.emphasis,
         },
       })),
     ],
-    edges: scene.edges.map((e) => ({
-      ...e,
-      data: {
-        ...e.data!,
-        emphasis:
-          workflow && !relationships.has(e.id)
-            ? ('dimmed' as const)
-            : e.data!.emphasis,
-      },
-    })),
+    edges: scene.edges.filter((e) => relationships.has(e.id)),
   }
 }

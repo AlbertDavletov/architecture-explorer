@@ -1,26 +1,20 @@
-# Codebase Atlas: one map, multiple workflow tours
+# Codebase Atlas: stable geography, workflow stories
 
-This experimental branch tests whether stable geography makes a software system easier to understand. The fictional Loom architecture stays in one shared 2D map. Workflows become guided, user-paced stories across that map rather than separate diagrams.
+A persistent 2D map explains the fictional Loom architecture. Components remain in place across every workflow, playback step, Inspector interaction and theme change.
 
-## Product principles
+## Principles
 
-- A component has one canonical identity and one stable position across every tour.
-- Visual groups provide architectural context without inventing execution placement or hiding explicit participants.
-- A full ordered storyboard explains meaningful operations. Start and Next execute one logical step; the reader controls the pace.
-- The camera belongs to the reader. Selection, playback and Inspector never rearrange the map or move the camera.
-- Details are contextual and evidence-based. Reuse validated fictional metadata; omit unavailable fields.
-- An execution signal represents an interaction. Artifact state, when authored, describes a separate data lifecycle; signal color alone cannot imply copying, destruction or transformation.
+- Architecture is always visible. Connections appear only in the context of a selected workflow; clearing selection removes lines without discarding the model.
+- Every authored participant has one canonical identity and a distinct card. Visual regions express architectural context, not inferred execution threads.
+- A compact, numbered storyboard explains operations and endpoints. Start and Next execute one logical step. Progress explicitly distinguishes running from completed work.
+- Execution signals and artifact state answer different questions. One moving signal explains an interaction; persistent image/link markers show explicitly authored content, copies, previews and references after completion. Copies retain their source unless authorship says otherwise.
+- The camera belongs to the reader. No automatic flights or relayout. Details appear on demand and closing Inspector clears its highlight.
+- Optional metadata fails independently. Invalid artifacts cannot disable the map or workflow playback.
 
-## Iteration 1
+## Implementation boundary
 
-The first independently working commit introduces the shared atlas, workflow selection/highlighting, storyboard and right-side Inspector. It reuses existing routing, timing, reduced-motion support, cancellation and the public Loom fixture. The second commit adds a minimal optional artifact lifecycle to Upload an image.
+Fifteen components and six regions form the current atlas. `src/atlas/atlas.json` separates fictional membership and geography from the validated model builder. Workflows, metadata, artifact frames and presentation remain separate. Light and dark themes share color tokens; reduced motion preserves the same logical sequence.
 
-The lifecycle is explicitly authored in a separate JSON companion to that workflow. It distinguishes copies, representations and references, keeps the original when copying, and applies effects only after logical step completion. A contextual storyboard card explains the current image state without adding more moving objects to the canvas. The other tours work without artifact data. This is an authored logical explanation, not a network trace: the preview step includes the processing outcome after its triggering event.
+Only Upload has an artifact lifecycle. Its markers are projections of existing compiled frames, not simulated network objects. Other tours remain fully functional without artifacts. Public fictional data is used throughout; main's dual explorer remains independent.
 
-Fifteen components in six visual regions bound this first map. Every existing workflow participant appears explicitly, including abstract Rendering. Context membership is separate from identity. Workflows, component details, playback and artifact data remain separate from generated layout.
-
-## Boundaries
-
-This is an authored explanation of a fictional system, not production telemetry or automatic code understanding. No private code or infrastructure. The existing dual explorer on main remains independent. This branch does not add repository scanning, automatic workflow discovery, PR impact analysis, Groma, 3D, metrics-as-buildings, function visualization or semantic drill-down.
-
-Next experiments should be driven by readability and comprehension: observe readers completing tours, reduce unhelpful relationship crossings, and refine small-screen framing. Theme support is optional and subordinate to correct workflow behavior.
+No code scanning, employer data, automated discovery, PR impact analysis, Groma, 3D, function-level visualization or semantic drill-down. Next improvements should follow demo feedback on small-screen navigation and understanding of copied versus referenced data, rather than adding more controls or inferred behavior.

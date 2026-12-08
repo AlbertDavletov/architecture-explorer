@@ -4,65 +4,16 @@ import { projectWorkflow } from '../workflow-explorer/projection'
 import type { Place, Size } from '../graph/layout'
 import { routedLayout } from '../workflow-explorer/layout'
 
-// Presentation membership is separate from identity; these are not threads.
-export const regions = [
-  {
-    id: 'client',
-    name: 'Client application',
-    context: 'Web workspace',
-    x: 0,
-    y: 0,
-    columns: 1,
-    members: ['shell'],
-  },
-  {
-    id: 'editor',
-    name: 'Editor subsystems',
-    context: 'Working document',
-    x: 0,
-    y: 224,
-    columns: 2,
-    members: ['ui', 'authoring', 'rendering', 'document-state', 'history'],
-  },
-  {
-    id: 'services',
-    name: 'Application services',
-    context: 'Requests & documents',
-    x: 584,
-    y: 0,
-    columns: 1,
-    members: ['gateway', 'document-service'],
-  },
-  {
-    id: 'assets',
-    name: 'Asset services',
-    context: 'Images & previews',
-    x: 888,
-    y: 0,
-    columns: 1,
-    members: ['uploads', 'processing', 'catalog'],
-  },
-  {
-    id: 'storage',
-    name: 'Storage',
-    context: 'Saved models & files',
-    x: 584,
-    y: 392,
-    columns: 1,
-    members: ['records', 'files'],
-  },
-  {
-    id: 'collaboration',
-    name: 'Collaboration',
-    context: 'Sessions & notifications',
-    x: 888,
-    y: 560,
-    columns: 1,
-    members: ['sessions', 'notifications'],
-  },
-] as const
+import fixture from './atlas.json'
+import { parseAtlasConfig } from './config'
+
 export const ATLAS_CARD = { width: 208, height: 96 }
-export function createAtlas(model: ArchitectureModel, workflows: Workflow[]) {
+export function createAtlas(
+  model: ArchitectureModel,
+  workflows: Workflow[],
+  configuration: unknown = fixture,
+) {
+  const { regions, spacing } = parseAtlasConfig(configuration)
   const places = new Map<string, Place>(),
     membership = new Map<string, string>()
   const groups = regions.map((region) => {
@@ -73,8 +24,14 @@ export function createAtlas(model: ArchitectureModel, workflows: Workflow[]) {
         throw new Error(`Duplicate atlas membership: ${id}`)
       membership.set(id, region.name)
       const box = {
-        x: region.x + 24 + (i % region.columns) * 280,
-        y: region.y + 72 + Math.floor(i / region.columns) * 168,
+        x:
+          region.x +
+          spacing.paddingX +
+          (i % region.columns) * (ATLAS_CARD.width + spacing.columnGap),
+        y:
+          region.y +
+          spacing.paddingTop +
+          Math.floor(i / region.columns) * (ATLAS_CARD.height + spacing.rowGap),
         ...ATLAS_CARD,
       }
       places.set(id, { box, inside: box, scale: 1, childScale: 1 })
@@ -82,10 +39,29 @@ export function createAtlas(model: ArchitectureModel, workflows: Workflow[]) {
     const rows = Math.ceil(region.members.length / region.columns)
     return {
       ...region,
-      width: 48 + region.columns * 208 + (region.columns - 1) * 72,
-      height: 72 + rows * 96 + (rows - 1) * 72 + 24,
+      context: region.description,
+      width:
+        2 * spacing.paddingX +
+        region.columns * ATLAS_CARD.width +
+        (region.columns - 1) * spacing.columnGap,
+      height:
+        spacing.paddingTop +
+        rows * ATLAS_CARD.height +
+        (rows - 1) * spacing.rowGap +
+        spacing.paddingBottom,
     }
   })
+  for (let i = 0; i < groups.length; i++)
+    for (const other of groups.slice(i + 1)) {
+      const a = groups[i]
+      if (
+        a.x < other.x + other.width &&
+        a.x + a.width > other.x &&
+        a.y < other.y + other.height &&
+        a.y + a.height > other.y
+      )
+        throw Error(`Overlapping atlas regions: ${a.id}, ${other.id}`)
+    }
   for (const workflow of workflows)
     for (const node of projectWorkflow(workflow, model).nodes)
       if (!places.has(node.id))
@@ -138,6 +114,9 @@ export function atlasViewport(atlas: Atlas, size: Size) {
       0.72,
       Math.min(1, (size.width - 64) / b.width, (size.height - 96) / b.height),
     )
+  const entry = atlas.layout.places.values().next().value!.box
+  // Frame the authored entry card on short screens without moving any nodes.
+  const entryBottom = entry.y + entry.height - b.y
   return {
     zoom,
     x:
@@ -146,7 +125,7 @@ export function atlasViewport(atlas: Atlas, size: Size) {
         : size.width / 2 - (b.x + b.width / 2) * zoom,
     y:
       b.height * zoom > size.height - 96
-        ? 56 - b.y * zoom
+        ? Math.min(56, size.height - entryBottom * zoom - 12) - b.y * zoom
         : (size.height - 24) / 2 - (b.y + b.height / 2) * zoom,
   }
 }

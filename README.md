@@ -1,6 +1,6 @@
 # Codebase Atlas — experimental 2D explorer
 
-One persistent map of the fictional Loom document editor. Select a workflow to see its path through the same architecture; positions and camera stay put. This branch (`experiment/codebase-atlas`) explores an alternative to the dual explorer UI on `main`. It does not replace or merge into main.
+One stable map of the fictional Loom document editor. Architecture is always visible; connections appear only for the selected workflow. This experiment lives in `experiment/codebase-atlas`. The dual explorer on `main` remains independent.
 
 ## Run locally
 
@@ -13,57 +13,43 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. For a production demo:
+Open the URL printed by Vite. Production verification and preview:
 
 ```sh
 npm test
 npm run build
-npm run preview
+npm run preview -- --port 4180
 ```
 
-No backend, private infrastructure, credentials or new runtime dependencies are required.
+No backend, credentials, private infrastructure or new package dependencies.
 
-## A two-minute walkthrough
+## Demo walkthrough
 
-1. Explore the shared atlas: pan empty space, wheel/pinch to zoom, click a card to inspect it.
-2. Choose **Upload an image**. All five authored participants and their directed relationships are emphasized. Other components remain in place.
-3. Read the full numbered storyboard. **Start** executes one step; **Next** executes the following step. Wait for the signal and arrival feedback. There is no autoplay. **Replay** starts again.
-4. After **Store image**, the contextual image card shows the retained client original and its uploaded copy. After **Prepare preview**, it adds the preview representation; **Add to library** adds a reference, and **Show image** makes a preview copy available to the client.
-5. Select a component between steps. Its Inspector overlays the right side without resizing the map. Available responsibility, context, metadata and workflow participation appear; Escape or Close returns focus to the card.
-6. Choose **Open a document**, then **Save changes**. Geography and camera stay unchanged; each selection resets progress to Preview. Changing selection during a signal cancels the obsolete step. These workflows have no artifact metadata or artifact UI.
-7. Choose **Explore the atlas** for static architectural relationships.
+1. The initial atlas shows fifteen components in six regions, with no connections. Pan empty space, wheel/pinch to zoom, or select a card for its Inspector.
+2. Choose **Upload an image**. Only its five authored relationships appear; unrelated components remain readable and inspectable. Positions and camera stay unchanged.
+3. **Start / Next** execute one logical step at a time. Progress distinguishes Preview, Running, steps completed and Completed. The read-only storyboard keeps every numbered step and its endpoints; only the current or most recent step expands its description.
+4. Watch the markers: the client starts with **Original**; **Store image** adds **Copy** at Uploads; **Prepare preview** adds **Preview** at Processing; **Add to library** adds a dashed link marker, **Reference**, at Catalog; **Show image** adds a Preview at the client. Copying retains its source. A single compact state area below the list offers the authored explanation under “About this state”.
+5. Inspect Processing between steps. Available responsibility, context, ownership, links and workflow participation appear. The overlay avoids the selected card where space permits. Close or Escape returns focus and clears its selection highlight without moving the camera.
+6. **Replay** resets the artifact lifecycle. Choose **Open a document** or **Save changes** for other paths through the same map; these workflows have no artifact metadata. The selector's **×** cancels active work, clears progress/markers/connections and returns to **Select a workflow** while retaining geography and camera.
+7. Use the small **Light / Dark** button for either theme. Light is the default; theme selection is session-only.
 
-Signals illustrate logical interactions, not live network traffic: blue requests, green data transfers, orange events. One moving signal per step, adaptive timing, static feedback with reduced motion. The camera never follows playback automatically.
+Blue = request, green = data, orange = event. One execution signal, adaptive timing, arrival feedback and reduced motion are reused from the existing engine. No autoplay or automatic camera flights. Caption and legend sit outside the pannable map so they cannot cover cards or region labels.
 
-## Model and layout
+## Authored data and presentation
 
-- `src/model/architecture.json`: canonical fictional architecture, reused without duplication.
-- `src/atlas/model.ts`: curated membership, deterministic placement and one shared routed layout. Fifteen canonical components: the twelve participants across all workflows, plus Files, History and Live sessions for context.
-- Six visual regions: Client application, Editor subsystems, Application services, Asset services, Storage, Collaboration. These groupings are presentation context, not inferred execution threads or executable containers.
-- Explicit abstract participants (such as Rendering) have their own card; descendants are not substituted. Parent hierarchy containers not needed by the tours are omitted.
-- `src/workflows/*.json`: the three existing authored sequences; unchanged. Selection only projects emphasis onto the shared atlas.
-- `src/atlas/scene.ts`: maps shared geometry, selection and playback to React Flow nodes/edges. All 25 canonical relationships between included endpoints remain mounted.
-- `src/workflows/useWorkflow.ts` and `src/graph/SignalEdge.tsx`: existing cancellation tokens, logical step state, adaptive duration, arrival and reduced-motion behavior.
-- `src/inspector`: existing validated metadata. Missing optional fields are omitted; canonical responsibility/context is still available for components without enriched details.
+- `src/model/architecture.json`: canonical public fictional components and relationships; unchanged.
+- `src/atlas/atlas.json`: stable region IDs, names/descriptions, membership, positions, column counts and spacing. `config.ts` and `model.ts` validate values, duplicate/unknown IDs, overlapping regions and missing workflow participants, then build one deterministic layout. The reviewed 208×96 cards and all fifteen positions are preserved.
+- `src/workflows/*.json`: unchanged logical sequences. `scene.ts` filters visible edges only; the underlying 25 relationships and their original routing remain available. Explicit abstract participants such as Rendering retain their own identity.
+- `src/atlas/artifacts/upload-image.json`: optional lifecycle companion to Upload. The existing compiler supports explicit create/transfer/copy/transform/store/reference operations and retention. Markers and the state area both derive from its **completed-step frames**, with no second state machine or clock. Content uses an image icon; references use a link icon and dashed border. Markers stay inside cards and never affect layout or ports.
+- `src/atlas/data.ts`: validates optional artifacts separately. Invalid artifact JSON produces a diagnostic for the affected tour and disables only its artifact display; architecture and all workflows still work.
+- `src/inspector`: validated fictional metadata, with missing optional fields omitted. The old `DualExplorer` composition and its regression coverage remain available in source.
 
-`src/DualExplorer.tsx` retains the previous composition for regression tests. The application entry point renders only `AtlasApp`, a single persistent React Flow instance. Ordinary zoom changes scale, not architectural detail.
-
-## Explicit artifact lifecycle
-
-`src/atlas/artifacts/upload-image.json` adds optional data to the Upload tour without changing the canonical workflow JSON. One fictional `demo-image` has an authored starting location and effects keyed by existing step IDs. Each effect declares its operation, source location ID, result location/representation, source retention and explanation. Locations distinguish content copies from references. The compact card appears inside the current storyboard row; the full list remains scrollable.
-
-The small validator/compiler supports create, transfer, copy, transform, store and reference. Copy/reference must retain the source; transfer explicitly removes that location; transform changes the representation with explicit retention; store marks its result as stored. Only copy, transform and reference are needed by this tour. A reference cannot be consumed as though it contained image bytes. Invalid IDs, participants, duplicate locations/steps and inconsistent operations fail validation.
-
-Frames are derived from **completed** logical steps. No extra artifact clock, particle engine or callbacks: a moving signal leaves the previous artifact state visible until arrival. Replay restores the initial state; changing workflow cancels unfinished work. Colors never imply lifecycle operations. The authored Prepare preview step includes the processing result after the trigger; its orange event is not a file transfer. These are illustrative logical locations and outcomes, not a physical network/storage trace or a claim about when asynchronous processing really finishes. No extra Files interaction is invented.
+The lifecycle describes authored logical outcomes, not a physical storage/network trace. The preview step includes the result after an event triggers processing; the orange signal is not an image file. No state is inferred from signal color, and cancelled steps cannot add markers.
 
 ## Validation and limitations
 
-`npm test` covers canonical data validation, geometry and routing, navigation/playback engines, legacy dual-mode behavior, the shared atlas, cancellation and Inspector state. `npm run build` runs TypeScript and Vite.
+`npm test` covers geometry/routing, unchanged geography, core and legacy playback, exact workflow edges, clear/switch cancellation, markers/retention, optional-data failure, Inspector, progress and themes. `npm run build` runs TypeScript and Vite.
 
-With a production preview running, `node tests/browser/atlas.cjs` checks all three workflows, exact active participants, one signal, fixed coordinates/camera, real Inspector clicks, cancellation, pan/zoom, artifacts and reduced motion at desktop/laptop/mobile sizes. Supply `PLAYWRIGHT_MODULE` (module path/name) and `CHROMIUM_EXECUTABLE` for an existing Playwright/Chromium installation, and optionally `DEMO_URL` (default `http://127.0.0.1:4180`). Browser tooling is not a package dependency. Screenshots, a desktop WebM and the JSON result report are written under ignored `artifacts.local/atlas/`. `ATLAS_QUICK=1` runs desktop only. Legacy browser scripts target the dual-mode UI on main; the atlas has its own browser suite.
+With production preview running, use `node tests/browser/atlas.cjs`. Point `PLAYWRIGHT_MODULE` and `CHROMIUM_EXECUTABLE` at an existing Playwright/Chromium installation; optional `DEMO_URL` defaults to `http://127.0.0.1:4180`. The suite exercises all tours, normal/reduced motion, both themes, actual Inspector clicks, pan/zoom, marker geometry and cancellation at 1440×900, 1024×768, 390×844 and 320×480. Screenshots, WebM and results go to ignored `artifacts.local/atlas-v1.3/`. `ATLAS_QUICK=1` runs desktop only. `node tests/browser/atlas-demo.cjs` records a short, focused Upload walkthrough with the same environment settings. Legacy browser scripts target the old UI on main.
 
-Iteration 1 verification: v1.1 passed 225 tests and its production build before being committed. v1.2 passed 243 tests across 28 files and its production build. Production Chromium completed all three workflows with normal and reduced motion at 1440×900, 1024×768, 390×844 and 320×480, with no console warnings/errors. Screenshots were visually reviewed; Processing's authored owner/source metadata was also checked in the actual Inspector. Mobile testing uses browser emulation, not physical devices.
-
-The atlas is intentionally curated, not automatically discovered. Static relationship crossings remain in this dense graph; workflow emphasis narrows attention. Laptop/mobile screens may need pan/zoom to reach distant groups; readable cards take priority over fitting the whole map into a tiny viewport. Mobile puts the scrollable storyboard below the canvas. Inspector is modal and available between execution steps. Source links and ownership are authored fictional examples, not evidence from a repository scan.
-
-No semantic drill-down, 3D, function-level view, autoplay, advanced playback controls, automatic aggregation or PR integration. Optional themes are deferred. Artifacts are limited to one authored image and one effect per relevant step; no separate moving artifact marker or multi-object simulation.
+This is a curated map, not repository scanning. Selected routes can still cross. Small screens need manual pan/zoom and scrolling; mobile checks use browser emulation, not physical devices. The Inspector may cover surrounding regions and falls back to an overlay when both it and the selected card cannot fit. Artifact markers currently target this one authored image; they are not a general multi-object visualization. No semantic drill-down, function view, 3D, new workflows, advanced playback or PR integration.

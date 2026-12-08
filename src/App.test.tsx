@@ -10,6 +10,7 @@ import {
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { FOCUS_DWELL } from './workflows/useWorkflow'
 import App from './App'
+import { createAtlasData } from './atlas/data'
 
 vi.mock('@xyflow/react', () => ({
   Position: { Left: 'left', Right: 'right', Top: 'top', Bottom: 'bottom' },
@@ -212,7 +213,7 @@ it('inspects canonical parent and leaf components without losing camera, selecti
     )
     expect(screen.getByTestId('flow').dataset.view).toBe(view)
     expect(document.querySelectorAll('[data-state=completed]')).toHaveLength(1)
-    expect(trigger.getAttribute('aria-pressed')).toBe('true')
+    expect(trigger.getAttribute('aria-pressed')).toBe('false')
     expect(document.activeElement).toBe(trigger)
   }
 })
@@ -286,4 +287,110 @@ it('leaves non-artifact workflows unchanged and cancels pending artifact effects
   const artifact = screen.getByRole('region', { name: 'Image artifact state' })
   expect(artifact.getAttribute('data-completed')).toBe('0')
   expect(artifact.textContent).not.toContain('Uploads')
+})
+it('renders connections on demand and clear cancels a moving step without resetting the atlas', async () => {
+  render(<App />)
+  expect(document.querySelectorAll('.signal')).toHaveLength(0)
+  const flow = screen.getByTestId('flow')
+  fireEvent.click(screen.getByText('Pan test canvas'))
+  const view = flow.dataset.view
+  select('upload-image')
+  expect(document.querySelectorAll('.signal')).toHaveLength(5)
+  await finishStep('Start')
+  fireEvent.click(screen.getByText('Next'))
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(FOCUS_DWELL)
+  })
+  const stale = document.querySelector('.traveler')!
+  fireEvent.click(screen.getByRole('button', { name: 'Clear workflow' }))
+  fireEvent.animationEnd(stale)
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(60000)
+  })
+  expect(phase()).toBe('overview')
+  expect(
+    document.querySelectorAll(
+      '.signal,.artifact-marker,.atlas-node.dimmed,.atlas-node.current,.atlas-node.done',
+    ),
+  ).toHaveLength(0)
+  expect(document.querySelectorAll('.atlas-node')).toHaveLength(15)
+  expect(screen.getByTestId('flow')).toBe(flow)
+  expect(flow.dataset.view).toBe(view)
+  expect(document.activeElement).toBe(screen.getByRole('combobox'))
+  select('upload-image')
+  expect(document.querySelectorAll('.artifact-marker')).toHaveLength(1)
+  expect(screen.getByRole('status').textContent).toBe('Preview · 5 steps')
+})
+it('renders only completed artifact locations and distinguishes references from content', async () => {
+  render(<App />)
+  select('upload-image')
+  const markers = () =>
+    [...document.querySelectorAll('.artifact-marker')].map((e) => [
+      e.getAttribute('data-location-id'),
+      e.getAttribute('data-form'),
+    ])
+  expect(markers()).toEqual([['original', 'content']])
+  await finishStep('Start')
+  fireEvent.click(screen.getByText('Next'))
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(FOCUS_DWELL)
+  })
+  expect(markers()).toEqual([['original', 'content']])
+  fireEvent.animationEnd(document.querySelector('.traveler')!)
+  expect(markers()).toEqual([
+    ['original', 'content'],
+    ['uploaded', 'content'],
+  ])
+  await finishStep('Next')
+  await finishStep('Next')
+  expect(markers()).toEqual([
+    ['original', 'content'],
+    ['uploaded', 'content'],
+    ['preview', 'content'],
+    ['catalog-reference', 'reference'],
+  ])
+  expect(
+    document.querySelector('.artifact-marker.reference')?.textContent,
+  ).toBe('Reference')
+  await finishStep('Next')
+  expect(markers()).toHaveLength(5)
+  fireEvent.click(screen.getByText('Replay'))
+  expect(markers()).toEqual([['original', 'content']])
+  select('save-changes')
+  expect(markers()).toEqual([])
+})
+it('keeps the atlas and all tours working when optional artifact JSON is invalid', async () => {
+  const data = createAtlasData({ workflow: 'upload-image', effects: 'broken' })
+  render(<App data={data} />)
+  expect(document.querySelectorAll('.atlas-node')).toHaveLength(15)
+  select('upload-image')
+  expect(screen.getByRole('alert').textContent).toContain(
+    'Image artifact visualization unavailable',
+  )
+  expect(
+    document.querySelectorAll('.artifact-marker,.artifact-state'),
+  ).toHaveLength(0)
+  await finishStep('Start')
+  expect(screen.getByRole('status').textContent).toBe('1 of 5 steps completed')
+  for (const id of ['open-document', 'save-changes']) {
+    select(id)
+    expect(screen.queryByRole('alert')).toBeNull()
+    await finishStep('Start')
+  }
+})
+it('switches themes without remounting the map or changing workflow progress and artifacts', async () => {
+  render(<App />)
+  select('upload-image')
+  await finishStep('Start')
+  await finishStep('Next')
+  const flow = screen.getByTestId('flow'),
+    view = flow.dataset.view
+  fireEvent.click(screen.getByRole('button', { name: 'Use dark theme' }))
+  expect(document.documentElement.dataset.atlasTheme).toBe('dark')
+  expect(screen.getByTestId('flow')).toBe(flow)
+  expect(flow.dataset.view).toBe(view)
+  expect(document.querySelectorAll('.artifact-marker')).toHaveLength(2)
+  expect(screen.getByRole('status').textContent).toBe('2 of 5 steps completed')
+  fireEvent.click(screen.getByRole('button', { name: 'Use light theme' }))
+  expect(document.documentElement.dataset.atlasTheme).toBe('light')
 })

@@ -1,38 +1,26 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import './style.css'
-import '../workflow-explorer/style.css'
 import { architecture } from '../model/architecture'
-import { createWorkflowCatalog } from '../workflows/catalog'
 import { projectWorkflow } from '../workflow-explorer/projection'
 import { useWorkflow } from '../workflows/useWorkflow'
-import { WorkflowStepList } from '../workflow-explorer/WorkflowStepList'
+import { Storyboard, progressLabel } from './Storyboard'
 import { useReducedMotion } from '../ui/useReducedMotion'
 import { Icon } from '../ui/Icon'
 import { ComponentInspector } from '../inspector/ComponentInspector'
 import { getComponentDetails } from '../inspector/details'
 import type { Size } from '../graph/layout'
-import { createAtlas } from './model'
 import { AtlasCanvas } from './AtlasCanvas'
-import uploadArtifact from './artifacts/upload-image.json'
-import { compileArtifactTour } from './artifacts/model'
+import { createAtlasData } from './data'
 import { ArtifactState } from './artifacts/ArtifactState'
 
-const data = (() => {
-  try {
-    const workflows = createWorkflowCatalog(architecture)
-    return {
-      workflows,
-      atlas: createAtlas(architecture, workflows),
-      uploadArtifact: compileArtifactTour(
-        uploadArtifact,
-        workflows.find((w) => w.id === 'upload-image')!,
-        architecture,
-      ),
+const data: Partial<ReturnType<typeof createAtlasData>> & { error?: string } =
+  (() => {
+    try {
+      return createAtlasData()
+    } catch (error) {
+      return { error: error instanceof Error ? error.message : String(error) }
     }
-  } catch (error) {
-    return { error: error instanceof Error ? error.message : String(error) }
-  }
-})()
+  })()
 export const purposes: Record<string, string> = {
   'upload-image':
     'Follow an image from the workspace to processing and back to the asset library.',
@@ -41,7 +29,17 @@ export const purposes: Record<string, string> = {
   'save-changes':
     'Follow an edit through persistence to the confirmation shown in the editor.',
 }
-export function AtlasApp() {
+export function AtlasApp({
+  data: appData = data,
+}: { data?: typeof data } = {}) {
+  const data = appData
+  const [theme, setTheme] = useState<'light' | 'dark'>('light')
+  useLayoutEffect(() => {
+    document.documentElement.dataset.atlasTheme = theme
+    return () => {
+      delete document.documentElement.dataset.atlasTheme
+    }
+  }, [theme])
   const [id, setId] = useState(''),
     [selected, setSelected] = useState<string>(),
     [inspected, setInspected] = useState<{
@@ -49,6 +47,9 @@ export function AtlasApp() {
       trigger: HTMLButtonElement
     }>()
   const workflow = data.workflows?.find((w) => w.id === id)
+  const artifact =
+    id === data.artifact?.tour.workflow ? data.artifact : undefined
+  const selector = useRef<HTMLSelectElement>(null)
   const graph = useMemo(
     () => (workflow ? projectWorkflow(workflow, architecture) : undefined),
     [workflow],
@@ -87,6 +88,7 @@ export function AtlasApp() {
   return (
     <main
       className="atlas-app"
+      data-theme={theme}
       data-phase={workflow ? playback.status : 'overview'}
     >
       <header className="atlas-header">
@@ -96,26 +98,50 @@ export function AtlasApp() {
         <strong>Codebase Atlas</strong>
         <span className="atlas-badge">Loom / experiment</span>
         <span className="atlas-note">One map. Different journeys.</span>
+        <button
+          className="atlas-theme"
+          aria-label={theme === 'light' ? 'Use dark theme' : 'Use light theme'}
+          aria-pressed={theme === 'dark'}
+          onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+        >
+          {theme === 'light' ? 'Light' : 'Dark'}
+        </button>
       </header>
       <aside className="atlas-storyboard" aria-label="Workflow storyboard">
         <div className="atlas-story-intro">
           <span className="atlas-eyebrow">EXPLORE AN OPERATION</span>
           <label htmlFor="atlas-workflow">Workflow</label>
-          <select
-            id="atlas-workflow"
-            aria-label="Workflow"
-            value={id}
-            onChange={(e) => choose(e.target.value)}
-            disabled={!data.workflows}
-          >
-            <option value="">Explore the atlas</option>
-            {data.workflows?.map((w) => (
-              <option key={w.id} value={w.id}>
-                {w.name}
-              </option>
-            ))}
-          </select>
-          <h1>{workflow?.name ?? 'The shared architecture'}</h1>
+          <div className="atlas-selector">
+            <select
+              ref={selector}
+              id="atlas-workflow"
+              aria-label="Workflow"
+              value={id}
+              onChange={(e) => choose(e.target.value)}
+              disabled={!data.workflows}
+            >
+              <option value="">Select a workflow</option>
+              {data.workflows?.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.name}
+                </option>
+              ))}
+            </select>
+            {workflow && (
+              <button
+                className="atlas-clear"
+                aria-label="Clear workflow"
+                title="Clear workflow"
+                onClick={() => {
+                  choose('')
+                  selector.current?.focus()
+                }}
+              >
+                ×
+              </button>
+            )}
+          </div>
+          <h1>{workflow?.name ?? 'Follow a workflow'}</h1>
           <p>
             {workflow
               ? purposes[workflow.id]
@@ -131,11 +157,7 @@ export function AtlasApp() {
                 {label}
               </button>
               <span role="status" aria-live="polite">
-                {playback.status === 'completed'
-                  ? 'Completed'
-                  : playback.status === 'preview'
-                    ? `${workflow.steps.length} steps`
-                    : `Step ${playback.index + 1} of ${workflow.steps.length}`}
+                {progressLabel(playback, workflow.steps.length)}
               </span>
             </div>
           )}
@@ -144,30 +166,23 @@ export function AtlasApp() {
           )}
         </div>
         {graph ? (
-          <WorkflowStepList
-            key={id}
-            graph={graph}
-            playback={playback}
-            active
-            stepDetail={(index) =>
-              id === data.uploadArtifact?.tour.workflow &&
-              index === playback.index ? (
-                <ArtifactState
-                  timeline={data.uploadArtifact}
-                  playback={playback}
-                />
-              ) : null
-            }
-          />
+          <Storyboard key={id} graph={graph} playback={playback} />
         ) : (
           <div className="atlas-overview-note">
             <Icon name="brand" size={30} />
             <h2>Stable geography</h2>
             <p>
-              Every tour uses the same components, positions and connections.
+              Select a workflow to reveal its connections. Every tour uses the
+              same map.
             </p>
             <p>Groups describe architectural context, not execution threads.</p>
           </div>
+        )}
+        {artifact && <ArtifactState timeline={artifact} playback={playback} />}
+        {id === 'upload-image' && data.artifactError && (
+          <p className="artifact-diagnostic" role="alert">
+            {data.artifactError}
+          </p>
         )}
         <footer>
           Fictional Loom architecture.
@@ -185,6 +200,7 @@ export function AtlasApp() {
             atlas={data.atlas}
             workflow={graph}
             playback={playback}
+            artifact={artifact}
             size={size}
             selected={selected}
             onInspect={(id, trigger) => {
@@ -199,8 +215,11 @@ export function AtlasApp() {
           component={architecture.components.get(inspected.id)!}
           details={getComponentDetails(inspected.id)}
           trigger={inspected.trigger}
-          onClose={() => setInspected(undefined)}
-          placement="right"
+          onClose={() => {
+            setInspected(undefined)
+            setSelected(undefined)
+          }}
+          placement="avoid-trigger"
           context={`${data.atlas.membership.get(inspected.id)} · ${architecture
             .ancestry(inspected.id)
             .slice(0, -1)

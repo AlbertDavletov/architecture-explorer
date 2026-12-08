@@ -29,7 +29,6 @@ export function ArtifactState({
             : (frame.effect?.operation ?? 'Selected image')}
         </span>
       </div>
-      <p>{frame.effect?.explanation ?? timeline.tour.explanation}</p>
       {representations.map((representation) => {
         const copies = frame.locations.filter(
           (l) => l.representation === representation && l.form === 'content',
@@ -55,7 +54,11 @@ export function ArtifactState({
           </div>
         )
       })}
-      {p.busy && <small>State updates when this step finishes.</small>}
+      <details>
+        <summary>About this state</summary>
+        <p>{frame.effect?.explanation ?? timeline.tour.explanation}</p>
+        {p.busy && <small>State updates when this step finishes.</small>}
+      </details>
     </section>
   )
 }

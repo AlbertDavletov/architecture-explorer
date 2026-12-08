@@ -76,6 +76,10 @@ it('keeps geography and all unrelated components when selecting every workflow a
   for (const w of [...workflows, undefined]) {
     const graph = w ? projectWorkflow(w, architecture) : undefined
     const scene = atlasScene(atlas, graph, playback(), undefined, vi.fn())
+    expect(scene.edges.map((e) => e.id).sort()).toEqual(
+      (graph?.edges.map((e) => e.id) ?? []).sort(),
+    )
+    expect(atlas.graph.edges).toHaveLength(25)
     expect(scene.nodes.map((n) => [n.id, n.position])).toEqual(positions)
     for (const edge of scene.edges)
       expect(edge.data!.emphasis === 'dimmed').toBe(
@@ -136,4 +140,13 @@ it('frames deterministically without making small-screen cards unreadable', () =
     expect(a.zoom).toBeGreaterThanOrEqual(0.72)
     expect(Object.values(a).every(Number.isFinite)).toBe(true)
   }
+})
+it('keeps the first card inside a short mobile canvas below its separate caption', () => {
+  const size = { width: 320, height: 137 },
+    view = atlasViewport(atlas, size),
+    box = atlas.layout.places.get('shell')!.box
+  expect(view.y + box.y * view.zoom).toBeGreaterThanOrEqual(0)
+  expect(view.y + (box.y + box.height) * view.zoom).toBeLessThanOrEqual(
+    size.height,
+  )
 })
