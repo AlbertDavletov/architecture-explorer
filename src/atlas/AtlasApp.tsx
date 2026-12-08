@@ -13,6 +13,7 @@ import type { Size } from '../graph/layout'
 import { AtlasCanvas } from './AtlasCanvas'
 import { createAtlasData } from './data'
 import { ArtifactState } from './artifacts/ArtifactState'
+import { IsometricCanvas } from './isometric/IsometricCanvas'
 
 const data: Partial<ReturnType<typeof createAtlasData>> & { error?: string } =
   (() => {
@@ -35,6 +36,8 @@ export function AtlasApp({
 }: { data?: typeof data } = {}) {
   const data = appData
   const [theme, setTheme] = useState<'light' | 'dark'>('light')
+  const [renderer, setRenderer] = useState<'2d' | '3d'>('2d'),
+    [visited3D, setVisited3D] = useState(false)
   useLayoutEffect(() => {
     document.documentElement.dataset.atlasTheme = theme
     return () => {
@@ -80,6 +83,17 @@ export function AtlasApp({
     else playback.close()
     setId(value)
   }
+  const closeInspector = () => {
+    // The original trigger may belong to the now-inert renderer.
+    const trigger = [
+      ...(canvas.current?.querySelectorAll<HTMLButtonElement>(
+        '.atlas-renderer[aria-hidden="false"] [data-component-id]',
+      ) ?? []),
+    ].find((button) => button.dataset.componentId === inspected?.id)
+    setInspected(undefined)
+    setSelected(undefined)
+    trigger?.focus({ preventScroll: true })
+  }
   const label =
     playback.status === 'completed'
       ? 'Replay'
@@ -92,9 +106,7 @@ export function AtlasApp({
       onKeyDown={(e) => {
         if (e.key === 'Escape' && inspected) {
           e.preventDefault()
-          setInspected(undefined)
-          setSelected(undefined)
-          inspected.trigger.focus({ preventScroll: true })
+          closeInspector()
         }
       }}
       data-theme={theme}
@@ -106,6 +118,33 @@ export function AtlasApp({
         </span>
         <strong>Codebase Atlas</strong>
         <span className="atlas-badge">Loom / experiment</span>
+        <div
+          className="atlas-renderer-switch"
+          role="group"
+          aria-label="Atlas renderer"
+        >
+          {(['2d', '3d'] as const).map((mode) => (
+            <button
+              key={mode}
+              aria-pressed={renderer === mode}
+              disabled={playback.busy}
+              title={
+                playback.busy
+                  ? 'Wait for this step to finish'
+                  : mode === '3d'
+                    ? 'Fixed isometric view'
+                    : '2D map'
+              }
+              onClick={() => {
+                if (playback.busy) return
+                if (mode === '3d') setVisited3D(true)
+                setRenderer(mode)
+              }}
+            >
+              {mode.toUpperCase()}
+            </button>
+          ))}
+        </div>
         <button
           className="atlas-theme"
           aria-label={theme === 'light' ? 'Use dark theme' : 'Use light theme'}
@@ -189,30 +228,40 @@ export function AtlasApp({
         ref={canvas}
         aria-label="Shared architecture atlas"
       >
-        {data.atlas && size && (
-          <AtlasCanvas
-            atlas={data.atlas}
-            workflow={graph}
-            playback={playback}
-            artifact={artifact}
-            size={size}
-            selected={selected}
-            onInspect={(id, trigger) => {
-              setSelected(id)
-              setInspected({ id, trigger })
-            }}
-          />
-        )}
+        {data.atlas &&
+          size &&
+          (['2d', ...(visited3D ? ['3d'] : [])] as const).map((mode) => {
+            const Renderer = mode === '2d' ? AtlasCanvas : IsometricCanvas
+            return (
+              <div
+                key={mode}
+                className="atlas-renderer"
+                data-renderer={mode}
+                aria-hidden={renderer !== mode}
+                inert={renderer !== mode}
+              >
+                <Renderer
+                  atlas={data.atlas!}
+                  workflow={graph}
+                  playback={playback}
+                  artifact={artifact}
+                  size={size}
+                  selected={selected}
+                  active={renderer === mode}
+                  onInspect={(id, trigger) => {
+                    setSelected(id)
+                    setInspected({ id, trigger })
+                  }}
+                />
+              </div>
+            )
+          })}
       </section>
       {inspected && data.atlas && (
         <AtlasInspector
           component={architecture.components.get(inspected.id)!}
           details={getComponentDetails(inspected.id)}
-          onClose={() => {
-            setInspected(undefined)
-            setSelected(undefined)
-            inspected.trigger.focus({ preventScroll: true })
-          }}
+          onClose={closeInspector}
           context={`${data.atlas.membership.get(inspected.id)} · ${architecture
             .ancestry(inspected.id)
             .slice(0, -1)

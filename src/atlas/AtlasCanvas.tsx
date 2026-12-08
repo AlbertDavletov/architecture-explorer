@@ -11,15 +11,12 @@ import { Icon } from '../ui/Icon'
 import { SignalEdge } from '../graph/SignalEdge'
 import { SignalLegend } from '../ui/SignalLegend'
 import type { Component } from '../model/architecture'
-import type { Size } from '../graph/layout'
-import type { WorkflowPlayback } from '../workflows/useWorkflow'
-import type { WorkflowGraph } from '../workflow-explorer/projection'
-import { atlasViewport, type Atlas } from './model'
+import { atlasViewport } from './model'
 import { atlasScene } from './scene'
 import { ArtifactMarkers, type ArtifactMarker } from './artifacts/markers'
-import type { ArtifactTimeline } from './artifacts/model'
+import type { AtlasRendererProps } from './renderer'
 
-function AtlasNode({
+export function AtlasNode({
   data,
 }: NodeProps<
   Node<{
@@ -86,15 +83,8 @@ export function AtlasCanvas({
   selected,
   onInspect,
   artifact,
-}: {
-  atlas: Atlas
-  workflow?: WorkflowGraph
-  playback: WorkflowPlayback
-  size: Size
-  selected?: string
-  artifact?: ArtifactTimeline
-  onInspect: (id: string, trigger: HTMLButtonElement) => void
-}) {
+  active,
+}: AtlasRendererProps) {
   const [home] = useState(() =>
     atlasViewport(atlas, { ...size, height: Math.max(1, size.height - 76) }),
   )
@@ -105,6 +95,7 @@ export function AtlasCanvas({
     selected,
     onInspect,
     artifact,
+    active,
   )
   return (
     <ReactFlowProvider>

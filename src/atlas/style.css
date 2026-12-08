@@ -793,5 +793,132 @@
   border-color: #c4a1e2;
 }
 .atlas-header > .atlas-theme {
+  margin-left: 0;
+}
+.atlas-renderer-switch {
+  display: flex;
   margin-left: auto;
+  border: 1px solid var(--atlas-border);
+  border-radius: 7px;
+  padding: 2px;
+  gap: 2px;
+}
+.atlas-renderer-switch button,
+.atlas-overview {
+  background: transparent;
+  color: var(--atlas-muted);
+  border: 0;
+  border-radius: 5px;
+  padding: 5px 9px;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.atlas-renderer-switch button[aria-pressed='true'] {
+  background: var(--atlas-tint);
+  color: var(--atlas-text);
+}
+.atlas-renderer-switch button:disabled,
+.atlas-overview:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.atlas-overview {
+  border: 1px solid var(--atlas-border);
+}
+.atlas-canvas {
+  position: relative;
+  display: block;
+}
+.atlas-renderer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 40px minmax(0, 1fr) 36px;
+}
+/* Opacity also hides descendants which explicitly set visibility: visible. */
+.atlas-renderer[aria-hidden='true'] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.atlas-isometric {
+  grid-row: 2;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  touch-action: none;
+  cursor: grab;
+}
+.atlas-isometric:active {
+  cursor: grabbing;
+}
+.city-platform {
+  fill: var(--atlas-region);
+  stroke: var(--atlas-border);
+  stroke-width: 1.5;
+}
+.city-platform-shadow {
+  fill: var(--atlas-border);
+  opacity: 0.5;
+}
+.city-platforms text {
+  fill: var(--atlas-muted);
+  font-size: 16px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.city-building polygon {
+  stroke: var(--atlas-border);
+  stroke-width: 1.2;
+}
+.city-roof {
+  fill: var(--atlas-tint);
+}
+.city-front {
+  fill: var(--atlas-border);
+}
+.city-side {
+  fill: var(--atlas-muted);
+  opacity: 0.5;
+}
+.city-building.dimmed {
+  opacity: 0.65;
+}
+.city-building:is(.current, .selected) polygon {
+  stroke: var(--atlas-accent);
+  stroke-width: 2;
+}
+.city-building.arriving polygon {
+  stroke: #2f9a79;
+  stroke-width: 3;
+}
+.city-connections {
+  pointer-events: none;
+}
+.city-label {
+  overflow: visible;
+}
+.city-label-content {
+  position: relative;
+  height: 96px;
+}
+.city-label .atlas-node {
+  border-radius: 7px;
+  box-shadow: 0 2px 6px #243b5218;
+}
+@media (max-width: 380px) {
+  .atlas-header {
+    gap: 5px;
+    padding: 0 8px;
+  }
+  .atlas-logo {
+    display: none;
+  }
+  .atlas-header > strong {
+    font-size: 14px;
+  }
+  .atlas-renderer-switch button {
+    padding: 5px 7px;
+  }
 }

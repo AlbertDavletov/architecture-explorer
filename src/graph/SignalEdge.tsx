@@ -27,7 +27,10 @@ export function SignalEdge({
   targetX,
   targetY,
   data,
-}: EdgeProps<MapEdge>) {
+}: Pick<
+  EdgeProps<MapEdge>,
+  'sourceX' | 'sourceY' | 'targetX' | 'targetY' | 'data'
+>) {
   const path = useRef<SVGPathElement>(null)
   const dot = useRef<SVGGElement>(null)
   const { kind, backwards, lane, vertical, scale, exposure } = data!

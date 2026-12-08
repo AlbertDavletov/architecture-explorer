@@ -1,6 +1,6 @@
 # Codebase Atlas: stable geography, workflow stories
 
-A persistent 2D map explains the fictional Loom architecture. Components remain in place across every workflow, playback step, Inspector interaction and theme change.
+A persistent atlas explains the fictional Loom architecture through two renderers: the default React Flow 2D map and a fixed isometric SVG view. Components remain in place across every workflow, playback step, Inspector interaction and theme change.
 
 ## Principles
 
@@ -17,4 +17,10 @@ Fifteen components and six regions form the current atlas. `src/atlas/atlas.json
 
 Only Upload has an artifact lifecycle. Its markers are projections of existing compiled frames, not simulated network objects. Other tours remain fully functional without artifacts. Public fictional data is used throughout; main's dual explorer remains independent.
 
-No code scanning, employer data, automated discovery, PR impact analysis, Groma, 3D, function-level visualization or semantic drill-down. Next improvements should follow demo feedback on small-screen navigation and understanding of copied versus referenced data, rather than adding more controls or inferred behavior.
+One atlas, two renderers, one workflow state. Both consume the same canonical IDs, groups, authored positions, selected workflow, completed progress, artifacts, Inspector and theme. Cameras are local and independently retained. The inactive canvas is invisible and inert, without live signals; a busy step temporarily disables switching. Neither renderer moves the camera automatically.
+
+The alternative view uses small SVG projection functions rather than a new 3D runtime. Platforms express architectural membership; equal-height extrusions add depth cues without quantitative meaning. Height does not represent size, complexity, traffic, importance or execution time. Screen-facing HTML labels reuse the larger content/reference markers. Existing routes are projected on a common roof plane and use the same signal component and completion contract. [The renderer decision](RENDERERS.md) records the alternatives and tradeoffs.
+
+Fixed isometry is not a fully interactive 3D scene. It supports pan, zoom, selection and explicit Overview, without orbit, depth-buffered occlusion or metrics. Labels can cover short line segments; small screens require manual exploration. The non-modal Inspector remains independently scrollable and can cover content on narrow screens.
+
+No code scanning, employer data, automated discovery, PR impact analysis, Groma, function-level visualization, metric-driven heights or semantic drill-down. Next improvements should follow demo feedback on small-screen navigation and understanding of copied versus referenced data, rather than adding more controls or inferred behavior.

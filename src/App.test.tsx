@@ -119,6 +119,10 @@ afterEach(() => {
 const select = (id: string) =>
   fireEvent.change(screen.getByRole('combobox'), { target: { value: id } })
 const phase = () => document.querySelector('main')!.dataset.phase
+const mode = (name: '2D' | '3D') =>
+  fireEvent.click(screen.getByRole('button', { name }))
+const activePanel = () =>
+  document.querySelector('.atlas-renderer[aria-hidden="false"]')!
 const finishStep = async (label: string) => {
   fireEvent.click(screen.getByRole('button', { name: label }))
   await act(async () => {
@@ -399,17 +403,13 @@ it('switches themes without remounting the map or changing workflow progress and
 it('updates one non-modal Inspector directly and permits workflow playback and selection while open', async () => {
   render(<App />)
   select('upload-image')
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Processing' }),
-  )
+  fireEvent.click(screen.getByRole('button', { name: 'Processing' }))
   const panel = screen.getByRole('complementary', { name: 'Component details' })
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(document.querySelector('[aria-modal=true]')).toBeNull()
   const flow = screen.getByTestId('flow'),
     view = flow.dataset.view
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Application shell' }),
-  )
+  fireEvent.click(screen.getByRole('button', { name: 'Application shell' }))
   expect(screen.getByRole('complementary', { name: 'Component details' })).toBe(
     panel,
   )
@@ -437,4 +437,133 @@ it('updates one non-modal Inspector directly and permits workflow playback and s
   expect(
     screen.queryByRole('complementary', { name: 'Component details' }),
   ).toBeNull()
+})
+it('retains both independent cameras, Inspector, selection, completed artifacts and themes across repeated renderer switches', async () => {
+  render(<App />)
+  select('upload-image')
+  await finishStep('Start')
+  await finishStep('Next')
+  fireEvent.click(screen.getByText('Pan test canvas'))
+  const flow = screen.getByTestId('flow'),
+    view = flow.dataset.view
+  fireEvent.click(screen.getByRole('button', { name: 'Application shell' }))
+  const inspector = screen.getByRole('complementary', {
+    name: 'Component details',
+  })
+  mode('3D')
+  const city = document.querySelector('.atlas-isometric')!
+  fireEvent.wheel(city, { deltaY: -80, clientX: 200, clientY: 100 })
+  const camera = city.getAttribute('data-view')
+  for (let i = 0; i < 4; i++)
+    for (const renderer of ['2D', '3D'] as const) {
+      mode(renderer)
+      expect(screen.getByTestId('flow')).toBe(flow)
+      expect(flow.dataset.view).toBe(view)
+      expect(document.querySelector('.atlas-isometric')).toBe(city)
+      expect(city.getAttribute('data-view')).toBe(camera)
+      expect(
+        screen.getByRole('complementary', { name: 'Component details' }),
+      ).toBe(inspector)
+      expect(
+        screen.getByRole('combobox').getAttribute('value') ??
+          (screen.getByRole('combobox') as HTMLSelectElement).value,
+      ).toBe('upload-image')
+      expect(screen.getByRole('status').textContent).toBe(
+        '2 of 5 steps completed',
+      )
+      expect(activePanel().querySelectorAll('.artifact-marker')).toHaveLength(2)
+      expect(
+        activePanel()
+          .querySelector('[data-component-id="shell"]')
+          ?.getAttribute('aria-pressed'),
+      ).toBe('true')
+      expect(
+        document
+          .querySelector('.atlas-renderer[aria-hidden="true"]')
+          ?.hasAttribute('inert'),
+      ).toBe(true)
+    }
+  fireEvent.click(screen.getByRole('button', { name: 'Use dark theme' }))
+  expect(city.getAttribute('data-view')).toBe(camera)
+  expect(document.documentElement.dataset.atlasTheme).toBe('dark')
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Close component details' }),
+  )
+  expect(document.activeElement).toBe(
+    activePanel().querySelector('[data-component-id="shell"]'),
+  )
+})
+it.each([
+  ['upload-image', 5],
+  ['open-document', 6],
+  ['save-changes', 6],
+])(
+  'executes %s exactly once per action while alternating renderers',
+  async (id, count) => {
+    render(<App />)
+    select(id as string)
+    for (let i = 0; i < Number(count); i++) {
+      mode(i % 2 ? '2D' : '3D')
+      const panel = activePanel()
+      fireEvent.click(
+        screen.getByRole('button', { name: i ? 'Next' : 'Start' }),
+      )
+      expect(
+        screen.getByRole('button', { name: '2D' }).hasAttribute('disabled'),
+      ).toBe(true)
+      mode(i % 2 ? '3D' : '2D')
+      expect(activePanel()).toBe(panel)
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(FOCUS_DWELL)
+      })
+      expect(document.querySelectorAll('.traveler')).toHaveLength(1)
+      const dot = document.querySelector('.traveler')!
+      expect(panel.contains(dot)).toBe(true)
+      fireEvent.animationEnd(dot)
+      fireEvent.animationEnd(dot)
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60000)
+      })
+      expect(document.querySelectorAll('[data-state=completed]')).toHaveLength(
+        i + 1,
+      )
+      expect(document.querySelectorAll('.traveler')).toHaveLength(0)
+    }
+    expect(phase()).toBe('completed')
+  },
+)
+it('cancels stale 3D completion and supports reduced motion with only one engine', async () => {
+  vi.stubGlobal('matchMedia', () => ({
+    matches: true,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }))
+  render(<App />)
+  mode('3D')
+  select('upload-image')
+  fireEvent.click(screen.getByText('Start'))
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(10)
+  })
+  const stale = document.querySelector('.traveler.reduced')!
+  expect(stale).toBeTruthy()
+  select('save-changes')
+  mode('2D')
+  fireEvent.animationEnd(stale)
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(60000)
+  })
+  expect(phase()).toBe('preview')
+  expect(document.querySelectorAll('[data-state=completed]')).toHaveLength(0)
+  mode('3D')
+  fireEvent.click(screen.getByText('Start'))
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(10)
+  })
+  expect(document.querySelectorAll('.traveler.reduced')).toHaveLength(1)
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(60000)
+  })
+  expect(phase()).toBe('waiting')
+  expect(document.querySelectorAll('[data-state=completed]')).toHaveLength(1)
 })

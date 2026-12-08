@@ -13,13 +13,14 @@ export function atlasScene(
   selected: string | undefined,
   inspect: (id: string, trigger: HTMLButtonElement) => void,
   artifact?: ArtifactTimeline,
+  active = true,
 ) {
   const markers = artifactMarkers(artifact, playback.completedCount)
   const scene = workflowScene(
     { ...atlas.graph, steps: workflow?.steps ?? [] },
     atlas.layout,
     playback,
-    true,
+    active,
     selected,
     () => {},
     () => undefined,
@@ -27,7 +28,21 @@ export function atlasScene(
   )
   const participants = new Set(workflow?.nodes.map((n) => n.id)),
     relationships = new Set(workflow?.edges.map((e) => e.id))
+  const components = scene.nodes.map((n) => ({
+    ...n,
+    type: 'atlas',
+    data: {
+      ...n.data,
+      group: atlas.membership.get(n.id),
+      inspect,
+      interactive: active,
+      markers: markers.get(n.id) ?? [],
+      emphasis:
+        workflow && !participants.has(n.id) ? 'dimmed' : n.data.emphasis,
+    },
+  }))
   return {
+    components,
     nodes: [
       ...atlas.groups.map(
         (g) =>
@@ -42,19 +57,7 @@ export function atlasScene(
             data: { name: g.name, context: g.context },
           }) as Node,
       ),
-      ...scene.nodes.map((n) => ({
-        ...n,
-        type: 'atlas',
-        data: {
-          ...n.data,
-          group: atlas.membership.get(n.id),
-          inspect,
-          interactive: true,
-          markers: markers.get(n.id) ?? [],
-          emphasis:
-            workflow && !participants.has(n.id) ? 'dimmed' : n.data.emphasis,
-        },
-      })),
+      ...components,
     ],
     edges: scene.edges.filter((e) => relationships.has(e.id)),
   }
