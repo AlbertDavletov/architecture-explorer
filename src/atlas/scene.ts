@@ -49,6 +49,7 @@ export function atlasScene(
           ...n.data,
           group: atlas.membership.get(n.id),
           inspect,
+          interactive: true,
           markers: markers.get(n.id) ?? [],
           emphasis:
             workflow && !participants.has(n.id) ? 'dimmed' : n.data.emphasis,

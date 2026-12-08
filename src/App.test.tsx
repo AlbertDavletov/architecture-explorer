@@ -205,7 +205,9 @@ it('inspects canonical parent and leaf components without losing camera, selecti
   for (const name of ['Rendering', 'Documents']) {
     const trigger = screen.getByRole('button', { name })
     fireEvent.click(trigger)
-    const dialog = screen.getByRole('dialog', { name })
+    const dialog = screen.getByRole('complementary', {
+      name: 'Component details',
+    })
     expect(within(dialog).getByText('In Open a document')).toBeTruthy()
     expect(within(dialog).queryByText(/placeholder|unknown owner/i)).toBeNull()
     fireEvent.click(
@@ -393,4 +395,46 @@ it('switches themes without remounting the map or changing workflow progress and
   expect(screen.getByRole('status').textContent).toBe('2 of 5 steps completed')
   fireEvent.click(screen.getByRole('button', { name: 'Use light theme' }))
   expect(document.documentElement.dataset.atlasTheme).toBe('light')
+})
+it('updates one non-modal Inspector directly and permits workflow playback and selection while open', async () => {
+  render(<App />)
+  select('upload-image')
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Processing' }),
+  )
+  const panel = screen.getByRole('complementary', { name: 'Component details' })
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(document.querySelector('[aria-modal=true]')).toBeNull()
+  const flow = screen.getByTestId('flow'),
+    view = flow.dataset.view
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Application shell' }),
+  )
+  expect(screen.getByRole('complementary', { name: 'Component details' })).toBe(
+    panel,
+  )
+  expect(
+    within(panel).getByRole('heading', { name: 'Application shell' }),
+  ).toBeTruthy()
+  await finishStep('Start')
+  await finishStep('Next')
+  fireEvent.click(screen.getByRole('button', { name: 'Uploads' }))
+  expect(
+    within(panel).getByRole('region', { name: 'Component artifacts' })
+      .textContent,
+  ).toContain('Original image')
+  expect(screen.getByRole('status').textContent).toBe('2 of 5 steps completed')
+  select('open-document')
+  await finishStep('Start')
+  expect(screen.getByRole('complementary', { name: 'Component details' })).toBe(
+    panel,
+  )
+  expect(screen.getByTestId('flow')).toBe(flow)
+  expect(flow.dataset.view).toBe(view)
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Close component details' }),
+  )
+  expect(
+    screen.queryByRole('complementary', { name: 'Component details' }),
+  ).toBeNull()
 })

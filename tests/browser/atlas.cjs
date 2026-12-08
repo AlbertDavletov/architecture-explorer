@@ -340,13 +340,23 @@ fs.mkdirSync(folder, { recursive: true })
       await reveal(card)
       const beforeInspector = await view()
       await card.click()
-      await page.getByRole('dialog').waitFor()
+      await page
+        .getByRole('complementary', { name: 'Component details' })
+        .waitFor()
       assert.ok(
-        await page.getByRole('dialog').getByText('In Upload an image').count(),
+        await page
+          .getByRole('complementary', { name: 'Component details' })
+          .getByText('In Upload an image')
+          .count(),
       )
       await screenshot('inspector')
       await page.keyboard.press('Escape')
-      assert.equal(await page.getByRole('dialog').count(), 0)
+      assert.equal(
+        await page
+          .getByRole('complementary', { name: 'Component details' })
+          .count(),
+        0,
+      )
       assert.equal(await view(), beforeInspector)
       assert.deepEqual(await positions(), geometry)
       assert.equal(await page.locator('[data-state=completed]').count(), 1)
@@ -364,24 +374,15 @@ fs.mkdirSync(folder, { recursive: true })
       await reveal(button('Processing'))
       const inspectView = await view()
       await button('Processing').click()
-      await page.getByRole('dialog', { name: 'Processing' }).waitFor()
+      await page
+        .getByRole('complementary', { name: 'Component details' })
+        .waitFor()
       assert.ok(
         await page
-          .getByRole('dialog')
+          .getByRole('complementary', { name: 'Component details' })
           .getByText('Loom Media Team (fictional)')
           .count(),
       )
-      if (width >= 700) {
-        const a = await button('Processing').boundingBox(),
-          b = await page.getByRole('dialog').boundingBox()
-        assert.ok(
-          a.x + a.width <= b.x ||
-            b.x + b.width <= a.x ||
-            a.y + a.height <= b.y ||
-            b.y + b.height <= a.y,
-          'Inspector should avoid selected card when room exists',
-        )
-      }
       await screenshot('processing-inspector')
       await page.keyboard.press('Escape')
       assert.equal(await view(), inspectView)
@@ -430,7 +431,7 @@ fs.mkdirSync(folder, { recursive: true })
       await button('Processing').click()
       assert.equal(
         await page
-          .getByRole('dialog')
+          .getByRole('complementary', { name: 'Component details' })
           .evaluate((el) => getComputedStyle(el).backgroundColor),
         'rgb(32, 46, 62)',
       )

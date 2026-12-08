@@ -51,7 +51,8 @@ function AtlasNode({
         className={`atlas-node nopan nodrag ${data.component.color} ${data.emphasis}${data.selected ? ' selected' : ''}${data.arriving ? ' arriving' : ''}${data.markers.length ? ' has-artifacts' : ''}`}
         aria-label={data.component.name}
         aria-pressed={data.selected}
-        aria-haspopup="dialog"
+        aria-controls="atlas-inspector"
+        data-component-id={data.component.id}
         disabled={!data.interactive}
         onClick={(e) => data.inspect(data.component.id, e.currentTarget)}
       >

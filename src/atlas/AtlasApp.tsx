@@ -6,7 +6,8 @@ import { useWorkflow } from '../workflows/useWorkflow'
 import { Storyboard, progressLabel } from './Storyboard'
 import { useReducedMotion } from '../ui/useReducedMotion'
 import { Icon } from '../ui/Icon'
-import { ComponentInspector } from '../inspector/ComponentInspector'
+import { AtlasInspector } from './AtlasInspector'
+import { artifactFrame } from './artifacts/model'
 import { getComponentDetails } from '../inspector/details'
 import type { Size } from '../graph/layout'
 import { AtlasCanvas } from './AtlasCanvas'
@@ -87,7 +88,15 @@ export function AtlasApp({
         : 'Next'
   return (
     <main
-      className="atlas-app"
+      className={`atlas-app${inspected ? ' inspector-open' : ''}`}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && inspected) {
+          e.preventDefault()
+          setInspected(undefined)
+          setSelected(undefined)
+          inspected.trigger.focus({ preventScroll: true })
+        }
+      }}
       data-theme={theme}
       data-phase={workflow ? playback.status : 'overview'}
     >
@@ -97,7 +106,6 @@ export function AtlasApp({
         </span>
         <strong>Codebase Atlas</strong>
         <span className="atlas-badge">Loom / experiment</span>
-        <span className="atlas-note">One map. Different journeys.</span>
         <button
           className="atlas-theme"
           aria-label={theme === 'light' ? 'Use dark theme' : 'Use light theme'}
@@ -109,7 +117,6 @@ export function AtlasApp({
       </header>
       <aside className="atlas-storyboard" aria-label="Workflow storyboard">
         <div className="atlas-story-intro">
-          <span className="atlas-eyebrow">EXPLORE AN OPERATION</span>
           <label htmlFor="atlas-workflow">Workflow</label>
           <div className="atlas-selector">
             <select
@@ -168,15 +175,7 @@ export function AtlasApp({
         {graph ? (
           <Storyboard key={id} graph={graph} playback={playback} />
         ) : (
-          <div className="atlas-overview-note">
-            <Icon name="brand" size={30} />
-            <h2>Stable geography</h2>
-            <p>
-              Select a workflow to reveal its connections. Every tour uses the
-              same map.
-            </p>
-            <p>Groups describe architectural context, not execution threads.</p>
-          </div>
+          <div className="atlas-overview-note" />
         )}
         {artifact && <ArtifactState timeline={artifact} playback={playback} />}
         {id === 'upload-image' && data.artifactError && (
@@ -184,11 +183,6 @@ export function AtlasApp({
             {data.artifactError}
           </p>
         )}
-        <footer>
-          Fictional Loom architecture.
-          <br />
-          Authored interactions, not live traffic.
-        </footer>
       </aside>
       <section
         className="canvas atlas-canvas"
@@ -211,21 +205,41 @@ export function AtlasApp({
         )}
       </section>
       {inspected && data.atlas && (
-        <ComponentInspector
+        <AtlasInspector
           component={architecture.components.get(inspected.id)!}
           details={getComponentDetails(inspected.id)}
-          trigger={inspected.trigger}
           onClose={() => {
             setInspected(undefined)
             setSelected(undefined)
+            inspected.trigger.focus({ preventScroll: true })
           }}
-          placement="avoid-trigger"
           context={`${data.atlas.membership.get(inspected.id)} · ${architecture
             .ancestry(inspected.id)
             .slice(0, -1)
             .map((c) => c.name)
             .join(' / ')}`}
         >
+          {artifact &&
+            artifactFrame(artifact, playback.completedCount).locations.some(
+              (l) => l.component === inspected.id,
+            ) && (
+              <section
+                className="atlas-participation"
+                aria-label="Component artifacts"
+              >
+                <h3>{artifact.tour.artifact.name}</h3>
+                <ul>
+                  {artifactFrame(artifact, playback.completedCount)
+                    .locations.filter((l) => l.component === inspected.id)
+                    .map((l) => (
+                      <li key={l.id}>
+                        {l.representation} ·{' '}
+                        {l.form === 'reference' ? 'Reference' : 'Content'}
+                      </li>
+                    ))}
+                </ul>
+              </section>
+            )}
           {workflow && (
             <section className="atlas-participation">
               <h3>In {workflow.name}</h3>
@@ -246,7 +260,7 @@ export function AtlasApp({
               )}
             </section>
           )}
-        </ComponentInspector>
+        </AtlasInspector>
       )}
     </main>
   )

@@ -58,8 +58,8 @@ export function ArtifactMarkers({ markers }: { markers: ArtifactMarker[] }) {
           title={`${m.artifact} · ${m.representation} · ${m.form}`}
         >
           <svg
-            width="12"
-            height="12"
+            width="17"
+            height="17"
             viewBox="0 0 20 20"
             fill="none"
             stroke="currentColor"

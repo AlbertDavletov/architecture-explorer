@@ -8,7 +8,7 @@ A persistent 2D map explains the fictional Loom architecture. Components remain 
 - Every authored participant has one canonical identity and a distinct card. Visual regions express architectural context, not inferred execution threads.
 - A compact, numbered storyboard explains operations and endpoints. Start and Next execute one logical step. Progress explicitly distinguishes running from completed work.
 - Execution signals and artifact state answer different questions. One moving signal explains an interaction; persistent image/link markers show explicitly authored content, copies, previews and references after completion. Copies retain their source unless authorship says otherwise.
-- The camera belongs to the reader. No automatic flights or relayout. Details appear on demand and closing Inspector clears its highlight.
+- The camera belongs to the reader. No automatic flights or relayout. A non-modal details panel updates with component selection while the reader continues exploring or running a workflow. Closing it clears its highlight. Larger artifact labels preserve the original card geometry.
 - Optional metadata fails independently. Invalid artifacts cannot disable the map or workflow playback.
 
 ## Implementation boundary

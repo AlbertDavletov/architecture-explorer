@@ -137,64 +137,86 @@ export function ComponentInspector({
           ×
         </button>
       </header>
-      <div className="inspector-content">
-        {context && <p className="inspector-context">{context}</p>}
-        <p id="inspector-summary">{details.summary ?? component.description}</p>
-        {details.owner && (
-          <p>
-            <span className="inspector-label">Owner</span>
-            {details.owner}
-          </p>
-        )}
-        {details.source && (
-          <div>
-            <span className="inspector-label">Source code</span>
-            <Links items={[details.source]} />
-          </div>
-        )}
-        {!!details.documentation?.length && (
-          <details>
-            <summary>Documentation</summary>
-            <Links items={details.documentation} />
-          </details>
-        )}
-        {!!details.usedBy?.length && (
-          <details>
-            <summary>Used by</summary>
-            <ul>
-              {details.usedBy.map((id) => (
-                <li key={id}>{components.get(id)!.name}</li>
-              ))}
-            </ul>
-          </details>
-        )}
-        {!!details.featureFlags?.length && (
-          <details>
-            <summary>Feature flags</summary>
-            <Descriptions items={details.featureFlags} />
-          </details>
-        )}
-        {!!details.metrics?.length && (
-          <details>
-            <summary>Metrics</summary>
-            <Descriptions items={details.metrics} />
-          </details>
-        )}
-        {!!details.tests?.length && (
-          <details>
-            <summary>Tests</summary>
-            <Links items={details.tests} />
-          </details>
-        )}
-        {!!details.resources?.length && (
-          <details>
-            <summary>Related resources</summary>
-            <Links items={details.resources} />
-          </details>
-        )}
+      <ComponentDetailsContent
+        component={component}
+        details={details}
+        context={context}
+      >
         {children}
-      </div>
+      </ComponentDetailsContent>
     </dialog>,
     document.body,
+  )
+}
+
+export function ComponentDetailsContent({
+  component,
+  details = {},
+  context,
+  children,
+}: {
+  component: Component
+  details?: ComponentDetails
+  context?: string
+  children?: ReactNode
+}) {
+  return (
+    <div className="inspector-content">
+      {context && <p className="inspector-context">{context}</p>}
+      <p id="inspector-summary">{details.summary ?? component.description}</p>
+      {details.owner && (
+        <p>
+          <span className="inspector-label">Owner</span>
+          {details.owner}
+        </p>
+      )}
+      {details.source && (
+        <div>
+          <span className="inspector-label">Source code</span>
+          <Links items={[details.source]} />
+        </div>
+      )}
+      {!!details.documentation?.length && (
+        <details>
+          <summary>Documentation</summary>
+          <Links items={details.documentation} />
+        </details>
+      )}
+      {!!details.usedBy?.length && (
+        <details>
+          <summary>Used by</summary>
+          <ul>
+            {details.usedBy.map((id) => (
+              <li key={id}>{components.get(id)!.name}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {!!details.featureFlags?.length && (
+        <details>
+          <summary>Feature flags</summary>
+          <Descriptions items={details.featureFlags} />
+        </details>
+      )}
+      {!!details.metrics?.length && (
+        <details>
+          <summary>Metrics</summary>
+          <Descriptions items={details.metrics} />
+        </details>
+      )}
+      {!!details.tests?.length && (
+        <details>
+          <summary>Tests</summary>
+          <Links items={details.tests} />
+        </details>
+      )}
+      {!!details.resources?.length && (
+        <details>
+          <summary>Related resources</summary>
+          <Links items={details.resources} />
+        </details>
+      )}
+      {children}
+    </div>
   )
 }

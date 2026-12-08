@@ -685,3 +685,113 @@
 :root[data-atlas-theme='dark'] .inspector-content li p {
   color: var(--atlas-muted);
 }
+/* Atlas details are non-modal. The legacy dialog remains unchanged. */
+@media (min-width: 1200px) {
+  .atlas-app.inspector-open {
+    grid-template-columns: 304px minmax(0, 1fr) 320px;
+  }
+  .atlas-inspector {
+    grid-column: 3;
+    grid-row: 2;
+    border-left: 1px solid var(--atlas-border);
+  }
+}
+.atlas-inspector {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--atlas-surface);
+  color: var(--atlas-text);
+  z-index: 10;
+  font-size: 13px;
+}
+.atlas-inspector .inspector-heading {
+  border-color: var(--atlas-border);
+  flex-shrink: 0;
+}
+.atlas-inspector .inspector-content {
+  min-height: 0;
+  flex: 1;
+}
+.atlas-inspector
+  :is(.inspector-context, .inspector-label, .inspector-content li p) {
+  color: var(--atlas-muted);
+}
+.atlas-inspector :is(details, .atlas-participation) {
+  border-color: var(--atlas-border);
+}
+.atlas-inspector .inspector-content a {
+  color: var(--atlas-accent);
+}
+.atlas-inspector .inspector-heading button:hover {
+  background: var(--atlas-tint);
+}
+@media (min-width: 701px) and (max-width: 1199px) {
+  .atlas-inspector {
+    position: fixed;
+    right: 12px;
+    top: 76px;
+    width: 300px;
+    max-height: calc(100dvh - 88px);
+    border: 1px solid var(--atlas-border);
+    border-radius: 10px;
+    box-shadow: 0 10px 30px #15283a25;
+  }
+}
+@media (max-width: 700px) {
+  .atlas-inspector {
+    position: fixed;
+    bottom: 0;
+    left: 8px;
+    right: 8px;
+    max-height: 25dvh;
+    border: 1px solid var(--atlas-border);
+    border-radius: 10px 10px 0 0;
+    box-shadow: 0 -8px 25px #15283a20;
+  }
+  .atlas-inspector .inspector-heading {
+    padding: 5px 12px;
+  }
+  .atlas-inspector .inspector-heading h2 {
+    font-size: 14px;
+  }
+  .atlas-inspector .inspector-content {
+    padding: 0 12px 12px;
+  }
+}
+.artifact-markers {
+  gap: 6px;
+  bottom: 4px;
+  left: 8px;
+  right: 8px;
+}
+.artifact-marker {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 20px;
+  padding: 2px 4px;
+  gap: 4px;
+  color: #285582;
+  background: #e3efff;
+  border-color: #7398bf;
+}
+.artifact-marker.reference {
+  color: #633786;
+  background: #efe3ff;
+  border-color: #9670b8;
+  border-width: 1.5px;
+}
+.atlas-app[data-theme='dark'] .artifact-marker {
+  color: #f0f7ff;
+  background: #33587f;
+  border-color: #91bce9;
+}
+.atlas-app[data-theme='dark'] .artifact-marker.reference {
+  color: #f5e9ff;
+  background: #56396d;
+  border-color: #c4a1e2;
+}
+.atlas-header > .atlas-theme {
+  margin-left: auto;
+}
