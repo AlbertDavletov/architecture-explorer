@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import type { WorkflowPlayback } from '../workflows/useWorkflow'
 import type { WorkflowGraph } from './projection'
 
@@ -6,10 +6,12 @@ export function WorkflowStepList({
   graph,
   playback: p,
   active,
+  stepDetail,
 }: {
   graph: WorkflowGraph
   playback: WorkflowPlayback
   active: boolean
+  stepDetail?: (index: number) => ReactNode
 }) {
   const list = useRef<HTMLOListElement>(null)
   useEffect(() => {
@@ -56,6 +58,7 @@ export function WorkflowStepList({
               {step.description && (
                 <p className="step-description">{step.description}</p>
               )}
+              {stepDetail?.(i)}
             </div>
           </li>
         )

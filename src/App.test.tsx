@@ -235,3 +235,55 @@ it('uses static reduced-motion feedback and still waits for the next explicit ac
   expect(phase()).toBe('waiting')
   expect(document.querySelectorAll('[data-state=completed]')).toHaveLength(1)
 })
+it('shows artifact transitions only after arrival and resets them on replay', async () => {
+  render(<App />)
+  select('upload-image')
+  const artifact = () =>
+    screen.getByRole('region', { name: 'Image artifact state' })
+  expect(artifact().textContent).toContain('Selected image')
+  await finishStep('Start')
+  expect(artifact().textContent).not.toContain('Uploads')
+  fireEvent.click(screen.getByText('Next'))
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(FOCUS_DWELL)
+  })
+  expect(artifact().textContent).toContain('Before arrival')
+  expect(artifact().textContent).not.toContain('Uploads')
+  fireEvent.animationEnd(document.querySelector('.traveler')!)
+  expect(artifact().textContent).toContain('Application shell, Uploads')
+  await finishStep('Next')
+  expect(artifact().textContent).toContain('Preview')
+  expect(artifact().textContent).toContain('Both original copies are retained')
+  await finishStep('Next')
+  expect(artifact().textContent).toContain('Referenced by Catalog')
+  await finishStep('Next')
+  expect(artifact().textContent).toContain('Processing, Application shell')
+  fireEvent.click(screen.getByText('Replay'))
+  expect(artifact().textContent).not.toContain('Preview')
+  expect(artifact().getAttribute('data-completed')).toBe('0')
+})
+it('leaves non-artifact workflows unchanged and cancels pending artifact effects', async () => {
+  render(<App />)
+  select('upload-image')
+  await finishStep('Start')
+  fireEvent.click(screen.getByText('Next'))
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(FOCUS_DWELL)
+  })
+  const stale = document.querySelector('.traveler')!
+  for (const id of ['open-document', 'save-changes']) {
+    select(id)
+    fireEvent.animationEnd(stale)
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60000)
+    })
+    expect(
+      screen.queryByRole('region', { name: 'Image artifact state' }),
+    ).toBeNull()
+    expect(phase()).toBe('preview')
+  }
+  select('upload-image')
+  const artifact = screen.getByRole('region', { name: 'Image artifact state' })
+  expect(artifact.getAttribute('data-completed')).toBe('0')
+  expect(artifact.textContent).not.toContain('Uploads')
+})

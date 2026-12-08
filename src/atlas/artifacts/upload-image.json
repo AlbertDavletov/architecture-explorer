@@ -1,0 +1,62 @@
+{
+  "workflow": "upload-image",
+  "artifact": { "id": "demo-image", "name": "Demo image" },
+  "initial": [
+    {
+      "id": "original",
+      "component": "shell",
+      "representation": "Original image"
+    }
+  ],
+  "explanation": "A fictional image is selected in the client. Requesting an upload leaves the original here.",
+  "effects": [
+    {
+      "step": "transfer",
+      "operation": "copy",
+      "source": "original",
+      "retainSource": true,
+      "result": {
+        "id": "uploaded",
+        "component": "uploads",
+        "representation": "Original image"
+      },
+      "explanation": "The gateway forwards a copy of the selected image to Uploads. The client retains its original."
+    },
+    {
+      "step": "process",
+      "operation": "transform",
+      "source": "uploaded",
+      "retainSource": true,
+      "result": {
+        "id": "preview",
+        "component": "processing",
+        "representation": "Preview"
+      },
+      "explanation": "This authored step includes the resulting preview. The orange event triggers processing; it does not carry image bytes. Both original copies are retained."
+    },
+    {
+      "step": "catalog",
+      "operation": "reference",
+      "source": "preview",
+      "retainSource": true,
+      "result": {
+        "id": "catalog-reference",
+        "component": "catalog",
+        "representation": "Preview"
+      },
+      "explanation": "The library records a reference to the preview. This does not move or delete the processed image."
+    },
+    {
+      "step": "available",
+      "operation": "copy",
+      "source": "preview",
+      "retainSource": true,
+      "result": {
+        "id": "client-preview",
+        "component": "shell",
+        "representation": "Preview"
+      },
+      "explanation": "The catalog makes a preview copy available to the client. The original image and server preview remain."
+    }
+  ]
+}

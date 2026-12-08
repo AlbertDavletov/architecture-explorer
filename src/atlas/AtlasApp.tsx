@@ -13,11 +13,22 @@ import { getComponentDetails } from '../inspector/details'
 import type { Size } from '../graph/layout'
 import { createAtlas } from './model'
 import { AtlasCanvas } from './AtlasCanvas'
+import uploadArtifact from './artifacts/upload-image.json'
+import { compileArtifactTour } from './artifacts/model'
+import { ArtifactState } from './artifacts/ArtifactState'
 
 const data = (() => {
   try {
     const workflows = createWorkflowCatalog(architecture)
-    return { workflows, atlas: createAtlas(architecture, workflows) }
+    return {
+      workflows,
+      atlas: createAtlas(architecture, workflows),
+      uploadArtifact: compileArtifactTour(
+        uploadArtifact,
+        workflows.find((w) => w.id === 'upload-image')!,
+        architecture,
+      ),
+    }
   } catch (error) {
     return { error: error instanceof Error ? error.message : String(error) }
   }
@@ -133,7 +144,21 @@ export function AtlasApp() {
           )}
         </div>
         {graph ? (
-          <WorkflowStepList key={id} graph={graph} playback={playback} active />
+          <WorkflowStepList
+            key={id}
+            graph={graph}
+            playback={playback}
+            active
+            stepDetail={(index) =>
+              id === data.uploadArtifact?.tour.workflow &&
+              index === playback.index ? (
+                <ArtifactState
+                  timeline={data.uploadArtifact}
+                  playback={playback}
+                />
+              ) : null
+            }
+          />
         ) : (
           <div className="atlas-overview-note">
             <Icon name="brand" size={30} />

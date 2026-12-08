@@ -15,6 +15,8 @@ This experimental branch tests whether stable geography makes a software system 
 
 The first independently working commit introduces the shared atlas, workflow selection/highlighting, storyboard and right-side Inspector. It reuses existing routing, timing, reduced-motion support, cancellation and the public Loom fixture. The second commit adds a minimal optional artifact lifecycle to Upload an image.
 
+The lifecycle is explicitly authored in a separate JSON companion to that workflow. It distinguishes copies, representations and references, keeps the original when copying, and applies effects only after logical step completion. A contextual storyboard card explains the current image state without adding more moving objects to the canvas. The other tours work without artifact data. This is an authored logical explanation, not a network trace: the preview step includes the processing outcome after its triggering event.
+
 Fifteen components in six visual regions bound this first map. Every existing workflow participant appears explicitly, including abstract Rendering. Context membership is separate from identity. Workflows, component details, playback and artifact data remain separate from generated layout.
 
 ## Boundaries

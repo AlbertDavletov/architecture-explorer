@@ -252,6 +252,48 @@
   margin-top: 14px;
   padding-top: 10px;
 }
+.artifact-state {
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid #d4dfeb;
+  border-radius: 8px;
+  background: #f3f7fc;
+  color: #526a83;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.artifact-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.artifact-heading > span:last-child {
+  margin-left: auto;
+  font-size: 10px;
+  text-transform: capitalize;
+  color: #657a94;
+}
+.artifact-state p {
+  margin: 7px 0;
+  font-size: 11px;
+}
+.artifact-location {
+  margin-top: 7px;
+}
+.artifact-location strong,
+.artifact-location span {
+  display: block;
+}
+.artifact-location strong {
+  font-size: 10px;
+  color: #334d6a;
+}
+.artifact-state small {
+  display: block;
+  margin-top: 7px;
+  color: #657a94;
+}
 .atlas-participation h3 {
   font-size: 12px;
   margin: 0;

@@ -109,6 +109,10 @@ fs.mkdirSync(folder, { recursive: true })
         .evaluate((el) => (el.dataset.browserIdentity = 'shared'))
       for (const workflow of workflows) {
         await choose(workflow.id)
+        assert.equal(
+          await page.locator('.artifact-state').count(),
+          workflow.id === 'upload-image' ? 1 : 0,
+        )
         assert.deepEqual(await positions(), geometry)
         assert.equal(await view(), camera)
         assert.equal(
@@ -157,6 +161,23 @@ fs.mkdirSync(folder, { recursive: true })
           )
           assert.equal(await view(), camera)
           assert.deepEqual(await positions(), geometry)
+          if (workflow.id === 'upload-image') {
+            const artifact = page.locator('.artifact-state')
+            assert.equal(
+              await artifact.getAttribute('data-completed'),
+              String(i + 1),
+            )
+            const state = await artifact.textContent()
+            assert.ok(state.includes('Application shell'))
+            if (i >= 1) assert.ok(state.includes('Application shell, Uploads'))
+            if (i >= 2)
+              assert.ok(
+                state.includes('Preview') && state.includes('Processing'),
+              )
+            if (i >= 3) assert.ok(state.includes('Referenced by Catalog'))
+            if (i === 4)
+              assert.ok(state.includes('Processing, Application shell'))
+          }
           if (workflow.id === 'upload-image' && i === 2)
             await screenshot('artifact-state')
         }
@@ -172,6 +193,10 @@ fs.mkdirSync(folder, { recursive: true })
       )
       assert.equal(await page.locator('[data-state=completed]').count(), 0)
       assert.equal(await page.locator('.traveler').count(), 0)
+      assert.equal(
+        await page.locator('.artifact-state').getAttribute('data-completed'),
+        '0',
+      )
       await button('Start').click()
       await phase('waiting')
       const card = button('Application shell')
@@ -233,7 +258,10 @@ fs.mkdirSync(folder, { recursive: true })
         components: 15,
         errors,
       })
+      const video = page.video()
       await context.close()
+      if (video)
+        fs.copyFileSync(await video.path(), folder + '/atlas-demo.webm')
       console.log(
         `${width}x${height}: camera, Inspector, cancellation, pan/zoom and reduced motion passed`,
       )
