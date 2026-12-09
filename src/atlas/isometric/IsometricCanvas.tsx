@@ -116,7 +116,7 @@ export function IsometricCanvas({
           <g className="city-platforms">
             {city.districts.map((d) => {
               const top = d.platform,
-                bottom = top.map((p) => ({ x: p.x, y: p.y + PLATFORM_DEPTH }))
+                bottom = corners(d.box, -PLATFORM_DEPTH)
               return (
                 <g
                   key={d.id}
@@ -129,21 +129,21 @@ export function IsometricCanvas({
                       bottom.map((p) => ({ x: p.x + 6, y: p.y + 7 })),
                     )}
                   />
-                  {top.map((p, i) => {
-                    const j = (i + 1) % top.length
-                    return (
-                      <polygon
-                        key={i}
-                        className={
-                          top[j].x < p.x
-                            ? 'city-platform-front'
-                            : 'city-platform-side'
-                        }
-                        points={polygon([p, top[j], bottom[j], bottom[i]])}
-                      />
-                    )
-                  })}
+                  <polygon
+                    className="city-platform-front"
+                    points={polygon([top[2], top[3], bottom[3], bottom[2]])}
+                  />
+                  <polygon
+                    className="city-platform-side"
+                    points={polygon([top[1], top[2], bottom[2], bottom[1]])}
+                  />
                   <polygon className="city-platform" points={polygon(top)} />
+                  <path
+                    className="city-grid"
+                    d={d.grid
+                      .map(([a, b]) => `M ${a.x} ${a.y} L ${b.x} ${b.y}`)
+                      .join(' ')}
+                  />
                 </g>
               )
             })}

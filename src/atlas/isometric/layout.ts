@@ -1,53 +1,61 @@
-/** Presentation coordinates in the projected ground plane, not architecture data.
- * Slots follow each district's existing member order. The generous pitch reserves
- * a nameplate, full silhouette and two artifact tabs before any routes are drawn. */
+/** Renderer-only world-space origins and local grid cells. Membership and names
+ * still come from the canonical atlas. Every row/column follows a platform axis. */
+export const PLATFORM_PADDING = 32
+export const BUILDING_PITCH = 200
 export const ISLANDS: Record<
   string,
-  { x: number; y: number; slots: number[][] }
+  {
+    x: number
+    y: number
+    slots: [number, number][]
+    titleOffset?: { x: number; y: number }
+  }
 > = {
-  client: { x: 110, y: 170, slots: [[0, 0]] },
+  client: { x: 0, y: 0, slots: [[0, 0]] },
   services: {
-    x: 490,
-    y: 170,
+    x: 258,
+    y: 0,
+    // Use the open front-edge corridor for this longer district name.
+    titleOffset: { x: -120, y: 6 },
     slots: [
-      [-105, 0],
-      [105, 0],
+      [0, 0],
+      [1, 0],
     ],
   },
   assets: {
-    x: 1070,
-    y: 170,
+    x: 656,
+    y: 202,
     slots: [
-      [-200, 0],
       [0, 0],
-      [200, 0],
+      [1, 0],
+      [2, 0],
     ],
   },
   editor: {
-    x: 310,
-    y: 470,
+    x: 0,
+    y: 332,
     slots: [
-      [-200, 0],
-      [-100, 200],
-      [100, 200],
-      [200, 0],
       [0, 0],
+      [1, 0],
+      [1, 1],
+      [2, 0],
+      [0, 1],
     ],
   },
   storage: {
-    x: 850,
-    y: 470,
+    x: 668,
+    y: 372,
     slots: [
       [0, 0],
-      [0, 200],
+      [0, 1],
     ],
   },
   collaboration: {
-    x: 1200,
-    y: 470,
+    x: 856,
+    y: 382,
     slots: [
       [0, 0],
-      [0, 200],
+      [0, 1],
     ],
   },
 }

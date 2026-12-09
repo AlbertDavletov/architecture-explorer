@@ -2,7 +2,7 @@ import type { Rect, Viewport, XYPosition } from '@xyflow/react'
 import type { Size } from '../../graph/layout'
 import type { Atlas } from '../model'
 import type { CityCurve } from './curves'
-import { ISLANDS } from './layout'
+import { ISLANDS, PLATFORM_PADDING, BUILDING_PITCH } from './layout'
 
 // Decorative dimensions, equal for all components. No metrics are encoded.
 export const BUILDING_HEIGHT = 72
@@ -12,11 +12,11 @@ const COS = Math.cos(Math.PI / 6)
 export function project(x: number, y: number, z = 0): XYPosition {
   return { x: (x - y) * COS, y: (x + y) / 2 - z }
 }
-// Inverse of the ground projection: compose in screen space, retain real prisms.
+// Buildings and platforms use the same world-space axes.
 export function footprint(center: XYPosition): Rect {
   return {
-    x: center.y + center.x / (2 * COS) - FOOTPRINT.width / 2,
-    y: center.y - center.x / (2 * COS) - FOOTPRINT.height / 2,
+    x: center.x - FOOTPRINT.width / 2,
+    y: center.y - FOOTPRINT.height / 2,
     ...FOOTPRINT,
   }
 }
@@ -27,6 +27,15 @@ export function corners(box: Rect, height = 0) {
     project(box.x + box.width, box.y + box.height, height),
     project(box.x, box.y + box.height, height),
   ]
+}
+/** Grid lines are clipped by construction to the rectangle in world space. */
+export function platformGrid(box: Rect, spacing = 40) {
+  const lines: XYPosition[][] = []
+  for (let x = box.x + spacing; x < box.x + box.width; x += spacing)
+    lines.push([project(x, box.y), project(x, box.y + box.height)])
+  for (let y = box.y + spacing; y < box.y + box.height; y += spacing)
+    lines.push([project(box.x, y), project(box.x + box.width, y)])
+  return lines
 }
 export function polygon(points: XYPosition[]) {
   return points.map((p) => `${p.x},${p.y}`).join(' ')
@@ -58,7 +67,7 @@ export function boundsOf(points: XYPosition[]): Rect {
     height: Math.max(...points.map((p) => p.y)) - y,
   }
 }
-/** Convex district foundations follow the same isometric axes as the prisms. */
+/** Projected building silhouettes for collision checks, never platform shapes. */
 export function convexHull(points: XYPosition[]) {
   const sorted = [...points].sort((a, b) => a.x - b.x || a.y - b.y),
     cross = (a: XYPosition, b: XYPosition, c: XYPosition) =>
@@ -88,7 +97,20 @@ export function createCity(atlas: Atlas) {
       throw Error(`Missing city slots: ${group.id}`)
     group.members.forEach((id, i) => {
       const [x, y] = layout.slots[i],
-        b = building(footprint({ x: layout.x + x, y: layout.y + y })),
+        b = building(
+          footprint({
+            x:
+              layout.x +
+              PLATFORM_PADDING +
+              x * BUILDING_PITCH +
+              FOOTPRINT.width / 2,
+            y:
+              layout.y +
+              PLATFORM_PADDING +
+              y * BUILDING_PITCH +
+              FOOTPRINT.height / 2,
+          }),
+        ),
         name = atlas.graph.nodes.find((n) => n.id === id)!.component.name,
         width = Math.max(106, name.length * 12 + 22)
       buildings.set(id, {
@@ -102,26 +124,29 @@ export function createCity(atlas: Atlas) {
         },
       })
     })
-    const members = group.members.map((id) => buildings.get(id)!),
-      b = boundsOf(members.flatMap((m) => m.base)),
-      platform = convexHull(
-        members.flatMap((m) =>
-          corners({
-            x: m.box.x - 30,
-            y: m.box.y - 30,
-            width: m.box.width + 60,
-            height: m.box.height + 60,
-          }),
-        ),
-      ),
+    const box = {
+        x: layout.x,
+        y: layout.y,
+        width:
+          2 * PLATFORM_PADDING +
+          FOOTPRINT.width +
+          Math.max(...layout.slots.map(([x]) => x)) * BUILDING_PITCH,
+        height:
+          2 * PLATFORM_PADDING +
+          FOOTPRINT.height +
+          Math.max(...layout.slots.map(([, y]) => y)) * BUILDING_PITCH,
+      },
+      platform = corners(box),
       label = {
-        x: b.x + b.width / 2,
-        y: Math.max(...platform.map((p) => p.y)) + 48,
+        x: platform[2].x + (layout.titleOffset?.x ?? 0),
+        y: platform[2].y + (layout.titleOffset?.y ?? 62),
       }
     return {
       id: group.id,
       name: group.name,
+      box,
       platform,
+      grid: platformGrid(box),
       label,
       titleBox: {
         x: label.x - group.name.length * 6.5 - 12,

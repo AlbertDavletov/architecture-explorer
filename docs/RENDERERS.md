@@ -1,8 +1,9 @@
 # Atlas renderer decision
 
-The current v1.6 presentation uses separated architectural islands, district
-materials, attached nameplates and smooth curves. See [the city hardening report](ISOMETRIC-V1.6.md)
-for layout, selection, collision checks, framing, validation and bundle impact.
+The current v1.6.1 presentation uses rectangular world-space platforms and
+aligned buildings. See [the platform refinement report](ISOMETRIC-V1.6.1.md).
+The [v1.6 city hardening report](ISOMETRIC-V1.6.md) covers the retained district
+materials, nameplates, selection, curves and camera contract.
 The original technology evaluation below remains applicable.
 
 Decision recorded before implementing Phase B: use a small custom SVG scene with

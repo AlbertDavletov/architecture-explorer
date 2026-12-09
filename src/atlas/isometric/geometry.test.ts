@@ -5,10 +5,12 @@ import { projectWorkflow } from '../../workflow-explorer/projection'
 import { atlasScene } from '../scene'
 import { annotationBoxes } from './annotations'
 import { cityCurves, inBox, inPolygon } from './curves'
+import { PLATFORM_PADDING, BUILDING_PITCH } from './layout'
 import type { WorkflowPlayback } from '../../workflows/useWorkflow'
 import {
   BUILDING_HEIGHT,
   building,
+  corners,
   convexHull,
   boundsOf,
   createCity,
@@ -33,10 +35,7 @@ const playback = {
   finish: vi.fn(),
 } as unknown as WorkflowPlayback
 it('preserves canonical identities, stable geography and equal decorative heights across all tours', () => {
-  const initial = [...atlas.layout.places].map(([id, p]) => [
-    id,
-    building(p.box),
-  ])
+  const initial = createCity(atlas)
   for (const workflow of [undefined, ...workflows]) {
     const graph = workflow && projectWorkflow(workflow, architecture)
     const scene = atlasScene(atlas, graph, playback, 'shell', vi.fn(), artifact)
@@ -46,14 +45,10 @@ it('preserves canonical identities, stable geography and equal decorative height
     )
     for (const n of scene.components)
       expect(n.data.component).toBe(architecture.components.get(n.id))
-    expect(
-      [...atlas.layout.places].map(([id, p]) => [id, building(p.box)]),
-    ).toEqual(initial)
-    expect(
-      new Set(
-        [...atlas.layout.places.values()].map((p) => building(p.box).height),
-      ),
-    ).toEqual(new Set([BUILDING_HEIGHT]))
+    expect(createCity(atlas)).toEqual(initial)
+    expect(new Set([...city.buildings.values()].map((b) => b.height))).toEqual(
+      new Set([BUILDING_HEIGHT]),
+    )
   }
 })
 it('attaches curves to actual roof anchors and preserves directed edge identity', () => {
@@ -182,8 +177,8 @@ it('frames roofs, platform depth, reserved labels, markers and the entire author
   for (const shape of city.buildings.values()) {
     for (const p of [...shape.base, ...shape.roof, shape.label, shape.marker])
       inside(p.x, p.y)
-    inside(shape.marker.x - 102, shape.marker.y)
-    inside(shape.marker.x + 102, shape.marker.y + 28)
+    inside(shape.marker.x - 126, shape.marker.y)
+    inside(shape.marker.x + 126, shape.marker.y + 34)
   }
   for (const workflow of workflows)
     for (const edge of atlasScene(
@@ -231,13 +226,32 @@ it('separates projected platforms, silhouettes, names, district titles and reser
     a.x + a.width > b.x &&
     a.y < b.y + b.height &&
     a.y + a.height > b.y
-  const platforms = city.districts.map((d) => boundsOf(d.platform))
-  for (let i = 0; i < platforms.length; i++)
-    for (const b of platforms.slice(i + 1))
-      expect(overlap(platforms[i], b)).toBe(false)
+  // Compare polygons on their separating axes, not screen bounding boxes:
+  // rectangular isometric tiles can have overlapping bounding boxes and a wide gap.
+  for (let i = 0; i < city.districts.length; i++)
+    for (const other of city.districts.slice(i + 1)) {
+      const a = city.districts[i].platform,
+        b = other.platform,
+        gaps = a.map((p, j) => {
+          const q = a[(j + 1) % a.length],
+            length = Math.hypot(q.x - p.x, q.y - p.y),
+            axis = { x: -(q.y - p.y) / length, y: (q.x - p.x) / length },
+            pa = a.map((v) => v.x * axis.x + v.y * axis.y),
+            pb = b.map((v) => v.x * axis.x + v.y * axis.y)
+          return Math.max(
+            Math.min(...pa) - Math.max(...pb),
+            Math.min(...pb) - Math.max(...pa),
+          )
+        })
+      expect(
+        Math.max(...gaps),
+        `${city.districts[i].id}/${other.id}`,
+      ).toBeGreaterThan(30)
+    }
   const boxes = annotationBoxes(atlas, city, artifact)
   for (let i = 0; i < boxes.length; i++)
-    for (const b of boxes.slice(i + 1)) expect(overlap(boxes[i], b)).toBe(false)
+    for (const b of boxes.slice(i + 1))
+      expect(overlap(boxes[i], b), JSON.stringify([boxes[i], b])).toBe(false)
   for (const [id, b] of city.buildings)
     for (const [other, c] of city.buildings)
       if (id !== other) {
@@ -245,8 +259,27 @@ it('separates projected platforms, silhouettes, names, district titles and reser
         expect(overlap(silhouette, boundsOf([...c.base, ...c.roof]))).toBe(
           false,
         )
-        expect(overlap(b.nameBox, boundsOf([...c.base, ...c.roof]))).toBe(false)
+        expect(
+          overlap(b.nameBox, boundsOf([...c.base, ...c.roof])),
+          `${id} name / ${other}`,
+        ).toBe(false)
       }
+})
+it('reserves district titles clear of every building silhouette', () => {
+  const collisions: string[] = []
+  for (const d of city.districts)
+    for (const [id, b] of city.buildings) {
+      const a = d.titleBox,
+        c = boundsOf([...b.base, ...b.roof])
+      if (
+        a.x < c.x + c.width &&
+        a.x + a.width > c.x &&
+        a.y < c.y + c.height &&
+        a.y + a.height > c.y
+      )
+        collisions.push(`${d.id}/${id}`)
+    }
+  expect(collisions).toEqual([])
 })
 it('ignores 2D coordinate changes and map insertion order', () => {
   const moved = {
@@ -277,4 +310,43 @@ it('fits the full curve and annotation union in a narrow Inspector viewport on d
   expect((b.y + b.height) * view.zoom + view.y).toBeLessThanOrEqual(
     size.height - 20,
   )
+})
+
+it('uses four projected rectangle corners, equal padding and local world-axis cells', () => {
+  for (const d of city.districts) {
+    expect(d.platform).toHaveLength(4)
+    expect(d.platform).toEqual(corners(d.box))
+    // Inverse projection independently recovers an axis-aligned rectangle.
+    const world = d.platform.map((p) => ({
+      x: p.y + p.x / (2 * Math.cos(Math.PI / 6)),
+      y: p.y - p.x / (2 * Math.cos(Math.PI / 6)),
+    }))
+    for (let i = 0; i < 4; i++) {
+      const a = world[i],
+        b = world[(i + 1) % 4],
+        c = world[(i + 2) % 4]
+      expect((b.x - a.x) * (c.x - b.x) + (b.y - a.y) * (c.y - b.y)).toBeCloseTo(
+        0,
+      )
+    }
+    const group = atlas.groups.find((g) => g.id === d.id)!
+    for (const id of group.members) {
+      const b = city.buildings.get(id)!.box
+      expect(b.x - d.box.x).toBeGreaterThanOrEqual(PLATFORM_PADDING)
+      expect(b.y - d.box.y).toBeGreaterThanOrEqual(PLATFORM_PADDING)
+      expect(d.box.x + d.box.width - b.x - b.width).toBeGreaterThanOrEqual(
+        PLATFORM_PADDING,
+      )
+      expect(d.box.y + d.box.height - b.y - b.height).toBeGreaterThanOrEqual(
+        PLATFORM_PADDING,
+      )
+      expect((b.x - d.box.x - PLATFORM_PADDING) % BUILDING_PITCH).toBe(0)
+      expect((b.y - d.box.y - PLATFORM_PADDING) % BUILDING_PITCH).toBe(0)
+    }
+    for (const [a, b] of d.grid) {
+      expect(Math.abs((b.y - a.y) / (b.x - a.x))).toBeCloseTo(1 / Math.sqrt(3))
+    }
+    expect(d.grid.length).toBeGreaterThan(0)
+    expect(d.box.width).not.toBe(d.box.height)
+  }
 })

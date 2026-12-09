@@ -31,6 +31,31 @@ const assert = require('node:assert/strict')
               .evaluateAll((es) => es.map((e) => e.dataset.position)),
           initial = await camera(),
           positions = await geometry()
+        const platforms = await page
+          .locator('.city-district')
+          .evaluateAll((es) =>
+            es.map((e) => ({
+              corners: e.querySelector('.city-platform').points.numberOfItems,
+              fronts: e.querySelectorAll('.city-platform-front').length,
+              sides: e.querySelectorAll('.city-platform-side').length,
+              grid: e.querySelector('.city-grid')?.getAttribute('d'),
+              gridOpacity: parseFloat(
+                getComputedStyle(e.querySelector('.city-grid')).opacity,
+              ),
+            })),
+          )
+        assert.equal(platforms.length, 6)
+        assert.ok(
+          platforms.every(
+            (p) =>
+              p.corners === 4 &&
+              p.fronts === 1 &&
+              p.sides === 1 &&
+              p.grid &&
+              p.gridOpacity > 0 &&
+              p.gridOpacity < 0.5,
+          ),
+        )
         await button('Application shell').click()
         assert.equal(await camera(), initial, 'Inspector preserves camera')
         assert.equal(await page.locator('.city-selection').count(), 0)

@@ -159,35 +159,59 @@ export function cityCurves(
       { x: 0, y: 1 },
       { x: -1, y: 0 },
     ]
-    for (let i = 0; i < 4; i++)
-      for (let j = 0; j < 4; j++) {
-        const a = from.roof[i],
-          b = to.roof[j]
-        if (annotations.some((r) => inBox(a, r) || inBox(b, r))) continue
-        for (const h of [50, 100, 180, 280, 420, 620, 900, 1300])
-          for (const k of [50, 100, 180, 280, 420, 620, 900, 1300]) {
-            const c = {
-                x: a.x + directions[i].x * (h + lane * 18),
-                y: a.y + directions[i].y * (h + lane * 18),
-              },
-              d = {
-                x: b.x + directions[j].x * (k + lane * 18),
-                y: b.y + directions[j].y * (k + lane * 18),
-              },
-              estimate = cubic(a, c, d, b, 12),
-              length = estimate.samples
-                .slice(1)
-                .reduce(
-                  (sum, p, index) => sum + distance(estimate.samples[index], p),
-                  0,
-                )
-            if (length >= cost || !clear(estimate)) continue
-            const curve = cubic(a, c, d, b)
-            if (!clear(curve)) continue
-            best = curve
-            cost = length
-          }
-      }
+    // Oblique corridors between rectangular districts may need tilted endpoint
+    // tangents. Keep existing routes when cardinal tangents already work.
+    for (const [startTilt, endTilt] of [
+      [0, 0],
+      [-0.6, -0.6],
+      [0.6, 0.6],
+      [-0.6, 0.6],
+      [0.6, -0.6],
+    ]) {
+      if (startTilt !== 0 && best) break
+      for (let i = 0; i < 4; i++)
+        for (let j = 0; j < 4; j++) {
+          const a = from.roof[i],
+            b = to.roof[j]
+          if (annotations.some((r) => inBox(a, r) || inBox(b, r))) continue
+          for (const h of [50, 100, 180, 280, 420, 620, 900, 1300])
+            for (const k of [50, 100, 180, 280, 420, 620, 900, 1300]) {
+              const c = {
+                  x:
+                    a.x +
+                    (directions[i].x - directions[i].y * startTilt) *
+                      (h + lane * 18),
+                  y:
+                    a.y +
+                    (directions[i].y + directions[i].x * startTilt) *
+                      (h + lane * 18),
+                },
+                d = {
+                  x:
+                    b.x +
+                    (directions[j].x - directions[j].y * endTilt) *
+                      (k + lane * 18),
+                  y:
+                    b.y +
+                    (directions[j].y + directions[j].x * endTilt) *
+                      (k + lane * 18),
+                },
+                estimate = cubic(a, c, d, b, 12),
+                length = estimate.samples
+                  .slice(1)
+                  .reduce(
+                    (sum, p, index) =>
+                      sum + distance(estimate.samples[index], p),
+                    0,
+                  )
+              if (length >= cost || !clear(estimate)) continue
+              const curve = cubic(a, c, d, b)
+              if (!clear(curve)) continue
+              best = curve
+              cost = length
+            }
+        }
+    }
     if (!best) throw Error(`No clear city curve: ${edge.id}`)
     result.set(edge.id, best)
   }
