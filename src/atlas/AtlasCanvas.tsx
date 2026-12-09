@@ -126,7 +126,7 @@ export function AtlasCanvas({
         <span>Pan & zoom · Select to inspect</span>
       </div>
       <div className="atlas-legend-bar">
-        <SignalLegend />
+        <SignalLegend showArtifacts={!!artifact} />
       </div>
     </ReactFlowProvider>
   )

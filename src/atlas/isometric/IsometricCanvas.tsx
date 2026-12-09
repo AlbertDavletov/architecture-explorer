@@ -284,7 +284,7 @@ export function IsometricCanvas({
         </g>
       </svg>
       <div className="atlas-legend-bar">
-        <SignalLegend />
+        <SignalLegend showArtifacts={!!artifact} />
       </div>
     </>
   )

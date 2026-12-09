@@ -53,7 +53,6 @@ export function building(box: Rect, height = BUILDING_HEIGHT) {
     front: [roof[2], roof[3], base[3], base[2]],
     side: [roof[1], roof[2], base[2], base[1]],
     label: { x: top.x, y: top.y + 48 },
-    marker: { x: top.x, y: base[2].y + 12 },
     depth: center.x + center.y,
   }
 }
@@ -89,7 +88,11 @@ export function convexHull(points: XYPosition[]) {
 export function createCity(atlas: Atlas) {
   const buildings = new Map<
     string,
-    ReturnType<typeof building> & { district: string; nameBox: Rect }
+    ReturnType<typeof building> & {
+      district: string
+      nameBox: Rect
+      marker: XYPosition
+    }
   >()
   const districts = atlas.groups.map((group) => {
     const layout = ISLANDS[group.id]
@@ -112,16 +115,18 @@ export function createCity(atlas: Atlas) {
           }),
         ),
         name = atlas.graph.nodes.find((n) => n.id === id)!.component.name,
-        width = Math.max(106, name.length * 12 + 22)
-      buildings.set(id, {
-        ...b,
-        district: group.id,
-        nameBox: {
+        width = Math.max(106, name.length * 12 + 22),
+        nameBox = {
           x: b.label.x - width / 2,
           y: b.label.y - 23,
           width,
           height: 32,
-        },
+        }
+      buildings.set(id, {
+        ...b,
+        district: group.id,
+        nameBox,
+        marker: { x: b.label.x, y: nameBox.y + nameBox.height + 4 },
       })
     })
     const box = {

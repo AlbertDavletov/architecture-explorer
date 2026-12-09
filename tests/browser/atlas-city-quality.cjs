@@ -83,6 +83,44 @@ const assert = require('node:assert/strict')
               )
                 collisions.push([es[i].textContent, es[j].textContent])
             }
+          // Check the rendered chip row, including the two chips owned by shell.
+          for (const group of document.querySelectorAll('.city-artifacts')) {
+            const owner = group.dataset.markerOwner
+            const plate = group.parentNode
+              .querySelector('.city-nameplate')
+              .getBoundingClientRect()
+            const row = group.querySelector('.artifact-markers')
+            const chips = [...row.children].map((e) =>
+              e.getBoundingClientRect(),
+            )
+            const scale = group.getScreenCTM().d
+            const gap = (chips[0].top - plate.bottom) / scale
+            if (
+              gap < 2 ||
+              gap > 6 ||
+              Math.abs(
+                chips[0].left + chips.at(-1).right - plate.left - plate.right,
+              ) > 1 ||
+              chips.some((chip) => Math.abs(chip.top - chips[0].top) > 1)
+            )
+              collisions.push([owner, 'detached marker row'])
+            for (const neighbor of document.querySelectorAll(
+              '.city-building',
+            )) {
+              if (neighbor.dataset.buildingId === owner) continue
+              const b = neighbor.getBoundingClientRect()
+              if (
+                chips.some(
+                  (a) =>
+                    a.left < b.right &&
+                    a.right > b.left &&
+                    a.top < b.bottom &&
+                    a.bottom > b.top,
+                )
+              )
+                collisions.push([owner, neighbor.dataset.buildingId])
+            }
+          }
           const pathCollisions = []
           for (const path of document.querySelectorAll(
             '.city-connections .signal-visual>path:first-child',
