@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="330" height="695" viewBox="0 0 330 695" role="img" aria-label="Illustrative non-modal Inspector evidence">
+<title>Illustrative non-modal Inspector evidence</title>
+<g font-family="Segoe UI, Arial, sans-serif">
+<rect x="0" y="0" width="330" height="695" rx="0" fill="#1f2d3d" stroke="none"/>
+<rect x="0" y="0" width="330" height="695" rx="0" fill="#1f2d3d" stroke="#445569"/>
+<text x="18" y="33" fill="#e4edf4" font-size="19" font-weight="650">Application shell</text>
+<text x="302" y="32" fill="#e4edf4" font-size="19" font-weight="400">×</text>
+<text x="18" y="66" fill="#b4c4d4" font-size="12" font-weight="400">Client application · Clients / Web app</text>
+<text x="18" y="98" fill="#e4edf4" font-size="14" font-weight="400">Opens documents and manages the web</text>
+<text x="18" y="119" fill="#e4edf4" font-size="14" font-weight="400">workspace.</text>
+<text x="18" y="160" fill="#e4edf4" font-size="15" font-weight="600">Demo image</text>
+<text x="18" y="185" fill="#e4edf4" font-size="13" font-weight="400">Original image · Content</text>
+<text x="18" y="226" fill="#e4edf4" font-size="15" font-weight="600">In Upload an image</text>
+<text x="18" y="251" fill="#e4edf4" font-size="13" font-weight="400">Step 1: Request upload</text>
+<text x="18" y="272" fill="#e4edf4" font-size="13" font-weight="400">Step 5: Show image</text>
+<rect x="16" y="292" width="298" height="1" rx="0" fill="#455565" stroke="none"/>
+<text x="18" y="326" fill="#e4edf4" font-size="17" font-weight="650">Code changes</text>
+<text x="18" y="349" fill="#e8bc74" font-size="13" font-weight="400">Illustrative PR #42 · Medium review</text>
+<text x="18" y="386" fill="#e4edf4" font-size="14" font-weight="600">packages/shell/upload.ts</text>
+<text x="18" y="410" fill="#e4edf4" font-size="14" font-weight="400">Upload.prepareRequest</text>
+<text x="18" y="436" fill="#bfd0df" font-size="13" font-weight="400">Implementation · head lines 20–24</text>
+<text x="18" y="470" fill="#e4edf4" font-size="13" font-weight="400">Request normalization changed inside</text>
+<text x="18" y="490" fill="#e4edf4" font-size="13" font-weight="400">the anchor for Request upload.</text>
+<text x="18" y="529" fill="#9bcaff" font-size="13" font-weight="400">View source at 4242424     View PR diff</text>
+<text x="18" y="575" fill="#e4edf4" font-size="14" font-weight="600">Supporting documentation</text>
+<text x="18" y="601" fill="#9bcaff" font-size="13" font-weight="400">README · Requests at 4242424</text>
+<text x="18" y="640" fill="#e4edf4" font-size="13" font-weight="400">Also review Open a document at</text>
+<text x="18" y="661" fill="#e4edf4" font-size="13" font-weight="400">component scope.</text>
+</g>
+</svg>

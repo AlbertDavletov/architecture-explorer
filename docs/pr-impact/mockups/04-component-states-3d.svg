@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="434" viewBox="0 0 800 434" role="img" aria-label="Illustrative 3D face and coexistence comparison">
+<title>Illustrative 3D face and coexistence comparison</title>
+<g font-family="Segoe UI, Arial, sans-serif">
+<rect x="0" y="0" width="800" height="434" rx="0" fill="#111c27" stroke="none"/>
+<text x="24" y="33" fill="#e4edf4" font-size="19" font-weight="650">Application shell · Technical Glass</text>
+<text x="24" y="56" fill="#b5c5d6" font-size="13" font-weight="400">Illustrative comparison · identical face geometry</text>
+<text x="29" y="93" fill="#e4edf4" font-size="12" font-weight="600">Normal</text>
+<g transform="translate(48 105)">
+<polygon points="8,33 64,63 64,112 8,81" fill="#5683a3" fill-opacity=".35" stroke="#728da2" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="64,63 106,38 106,87 64,112" fill="#3c627e" fill-opacity=".55" stroke="#728da2" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="8,33 51,7 106,38 64,63" fill="#86acc9" fill-opacity=".5" stroke="#728da2" stroke-width="1.3" stroke-linejoin="round"/>
+<rect x="-24" y="52" width="166" height="24" rx="4" fill="#111c27" stroke="#425766"/>
+<text x="-10" y="69" fill="#e4edf4" font-size="16" font-weight="600">Application shell</text>
+</g>
+<text x="215" y="93" fill="#e4edf4" font-size="12" font-weight="600">Changed</text>
+<g transform="translate(234 105)">
+<polygon points="8,33 64,63 64,112 8,81" fill="#5683a3" fill-opacity=".35" stroke="#e8bc74" stroke-width="2.7" stroke-linejoin="round"/>
+<polygon points="64,63 106,38 106,87 64,112" fill="#3c627e" fill-opacity=".55" stroke="#e8bc74" stroke-width="2.7" stroke-linejoin="round"/>
+<polygon points="8,33 51,7 106,38 64,63" fill="#86acc9" fill-opacity=".5" stroke="#e8bc74" stroke-width="2.7" stroke-linejoin="round"/>
+<rect x="-24" y="52" width="166" height="24" rx="4" fill="#111c27" stroke="#425766"/>
+<text x="-10" y="69" fill="#e4edf4" font-size="16" font-weight="600">Application shell</text>
+<rect x="26" y="79" width="59.6" height="20" rx="3" fill="#352e25" stroke="#e8bc74"/>
+<text x="32" y="93" fill="#e8bc74" font-size="11" font-weight="600">Changed</text>
+</g>
+<text x="401" y="93" fill="#e4edf4" font-size="12" font-weight="600">Selected</text>
+<g transform="translate(420 105)">
+<polygon points="8,33 64,63 64,112 8,81" fill="#5683a3" fill-opacity=".35" stroke="#c0a1f3" stroke-width="2.7" stroke-linejoin="round"/>
+<polygon points="64,63 106,38 106,87 64,112" fill="#3c627e" fill-opacity=".55" stroke="#c0a1f3" stroke-width="2.7" stroke-linejoin="round"/>
+<polygon points="8,33 51,7 106,38 64,63" fill="#86acc9" fill-opacity=".5" stroke="#c0a1f3" stroke-width="2.7" stroke-linejoin="round"/>
+<rect x="-24" y="52" width="166" height="24" rx="4" fill="#111c27" stroke="#425766"/>
+<text x="-10" y="69" fill="#e4edf4" font-size="16" font-weight="600">Application shell</text>
+</g>
+<text x="587" y="93" fill="#e4edf4" font-size="12" font-weight="600">Selected + executing + Changed</text>
+<g transform="translate(606 105)">
+<polygon points="8,33 64,63 64,112 8,81" fill="#5683a3" fill-opacity=".35" stroke="#c0a1f3" stroke-width="2.7" stroke-linejoin="round"/>
+<polygon points="64,63 106,38 106,87 64,112" fill="#3c627e" fill-opacity=".55" stroke="#c0a1f3" stroke-width="2.7" stroke-linejoin="round"/>
+<polygon points="8,33 51,7 106,38 64,63" fill="#86acc9" fill-opacity=".5" stroke="#c0a1f3" stroke-width="2.7" stroke-linejoin="round"/>
+<path d="m8 38 56 31 42-25" fill="none" stroke="#6dd4ec" stroke-width="3"/>
+<rect x="-24" y="52" width="166" height="24" rx="4" fill="#111c27" stroke="#425766"/>
+<text x="-10" y="69" fill="#e4edf4" font-size="16" font-weight="600">Application shell</text>
+<rect x="26" y="79" width="59.6" height="20" rx="3" fill="#352e25" stroke="#e8bc74"/>
+<text x="32" y="93" fill="#e8bc74" font-size="11" font-weight="600">Changed</text>
+<rect x="19" y="102" width="80.0" height="20" rx="3" fill="#33587f" stroke="#deefff"/>
+<text x="25" y="116" fill="#deefff" font-size="11" font-weight="600">▧ Original</text>
+</g>
+<text x="29" y="279" fill="#e4edf4" font-size="12" font-weight="600">Workflow participant</text>
+<g transform="translate(48 294)">
+<polygon points="8,33 64,63 64,112 8,81" fill="#5683a3" fill-opacity=".42" stroke="#7997ac" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="64,63 106,38 106,87 64,112" fill="#3c627e" fill-opacity=".55" stroke="#7997ac" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="8,33 51,7 106,38 64,63" fill="#86acc9" fill-opacity=".57" stroke="#7997ac" stroke-width="1.3" stroke-linejoin="round"/>
+<rect x="-24" y="52" width="166" height="24" rx="4" fill="#111c27" stroke="#425766"/>
+<text x="-10" y="69" fill="#e4edf4" font-size="16" font-weight="600">Application shell</text>
+</g>
+<text x="215" y="279" fill="#e4edf4" font-size="12" font-weight="600">Completed participant</text>
+<g transform="translate(234 294)">
+<polygon points="8,33 64,63 64,112 8,81" fill="#5683a3" fill-opacity=".42" stroke="#7997ac" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="64,63 106,38 106,87 64,112" fill="#3c627e" fill-opacity=".55" stroke="#7997ac" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="8,33 51,7 106,38 64,63" fill="#86acc9" fill-opacity=".57" stroke="#7997ac" stroke-width="1.3" stroke-linejoin="round"/>
+<rect x="-24" y="52" width="166" height="24" rx="4" fill="#111c27" stroke="#425766"/>
+<text x="-10" y="69" fill="#e4edf4" font-size="16" font-weight="600">Application shell</text>
+</g>
+<path d="M242 332 l24 13 m32 4 42-24" fill="none" stroke="#84c7b1" opacity=".85" stroke-width="1.8"/>
+<text x="401" y="279" fill="#e4edf4" font-size="12" font-weight="600">Structural discrepancy</text>
+<g transform="translate(420 294)">
+<polygon points="8,33 64,63 64,112 8,81" fill="#5683a3" fill-opacity=".42" stroke="#7997ac" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="64,63 106,38 106,87 64,112" fill="#3c627e" fill-opacity=".55" stroke="#7997ac" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="8,33 51,7 106,38 64,63" fill="#86acc9" fill-opacity=".57" stroke="#7997ac" stroke-width="1.3" stroke-linejoin="round"/>
+<rect x="-24" y="52" width="166" height="24" rx="4" fill="#111c27" stroke="#425766"/>
+<text x="-10" y="69" fill="#e4edf4" font-size="16" font-weight="600">Application shell</text>
+</g>
+<rect x="455" y="373" width="46.0" height="20" rx="3" stroke-dasharray="3 2" fill="#272524" stroke="#e8bc74"/>
+<text x="461" y="387" fill="#e8bc74" font-size="11" font-weight="600">Drift</text>
+<text x="587" y="279" fill="#e4edf4" font-size="12" font-weight="600">Indirect participant</text>
+<g transform="translate(606 294)">
+<polygon points="8,33 64,63 64,112 8,81" fill="#5683a3" fill-opacity=".42" stroke="#7997ac" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="64,63 106,38 106,87 64,112" fill="#3c627e" fill-opacity=".55" stroke="#7997ac" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="8,33 51,7 106,38 64,63" fill="#86acc9" fill-opacity=".57" stroke="#7997ac" stroke-width="1.3" stroke-linejoin="round"/>
+<rect x="-24" y="52" width="166" height="24" rx="4" fill="#111c27" stroke="#425766"/>
+<text x="-10" y="69" fill="#e4edf4" font-size="16" font-weight="600">Application shell</text>
+</g>
+<rect x="634" y="373" width="52.8" height="20" rx="3" fill="#222f3b" stroke="#bdccd9"/>
+<text x="640" y="387" fill="#bdccd9" font-size="11" font-weight="600">Review</text>
+</g>
+</svg>

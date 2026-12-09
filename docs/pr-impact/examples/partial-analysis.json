@@ -1,0 +1,201 @@
+{
+  "schemaVersion": "1.0",
+  "illustrative": true,
+  "status": "partial",
+  "repository": "loom/atlas",
+  "pr": {
+    "id": 44,
+    "url": "https://git.example.invalid/loom/atlas/pull/44",
+    "title": "Normalize upload request fields"
+  },
+  "baseRevision": "1111111111111111111111111111111111111111",
+  "mergeBaseRevision": "1111111111111111111111111111111111111111",
+  "headRevision": "4444444444444444444444444444444444444444",
+  "modelRevision": "loom-model-demo-1",
+  "catalogRevision": "loom-tours-demo-1",
+  "bindingsRevision": "loom-bindings-demo-1",
+  "rulesRevision": "impact-rules-1",
+  "generatedAt": "2026-12-09T12:00:00Z",
+  "summary": {
+    "changedFiles": 2,
+    "changedPackages": 1,
+    "changedComponents": 1,
+    "affectedWorkflows": 2,
+    "levels": {
+      "Low": 0,
+      "Medium": 1,
+      "High": 0,
+      "Unknown": 1
+    }
+  },
+  "coverage": {
+    "diff": "complete",
+    "drift": "unavailable",
+    "graph": "unavailable",
+    "documentation": "available",
+    "catalogWorkflows": 3,
+    "resolvedPackageFiles": 1,
+    "unresolvedFiles": 1
+  },
+  "files": [
+    {
+      "id": "f1",
+      "operation": "modify",
+      "path": "packages/shell/upload.ts",
+      "packageId": "pkg-shell",
+      "types": [
+        "implementation"
+      ],
+      "level": "Medium",
+      "hunks": [
+        {
+          "base": [
+            20,
+            22
+          ],
+          "head": [
+            20,
+            24
+          ]
+        }
+      ],
+      "evidenceIds": [
+        "diff"
+      ]
+    },
+    {
+      "id": "f2",
+      "operation": "add",
+      "path": "extensions/bridge.bin",
+      "types": [
+        "unknown"
+      ],
+      "level": "Unknown",
+      "hunks": [],
+      "evidenceIds": [
+        "unmapped"
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "id": "pkg-shell",
+      "path": "packages/shell",
+      "componentIds": [
+        "shell"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "componentId": "shell",
+      "tags": [
+        "Changed"
+      ],
+      "level": "Medium",
+      "reason": "Production upload request normalization changed.",
+      "evidenceIds": [
+        "diff",
+        "binding",
+        "usage"
+      ]
+    }
+  ],
+  "drift": [],
+  "workflows": [
+    {
+      "workflowId": "open-document",
+      "level": "Medium",
+      "matches": [
+        {
+          "kind": "component",
+          "componentId": "shell",
+          "level": "Medium",
+          "reason": "The edited production package supplies Application shell.",
+          "evidenceIds": [
+            "diff",
+            "binding"
+          ]
+        }
+      ]
+    },
+    {
+      "workflowId": "upload-image",
+      "level": "Medium",
+      "matches": [
+        {
+          "kind": "component",
+          "componentId": "shell",
+          "level": "Medium",
+          "reason": "The edited production package supplies Application shell.",
+          "evidenceIds": [
+            "diff",
+            "binding"
+          ]
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "diff",
+      "kind": "git-diff",
+      "reason": "Executable request normalization changed.",
+      "fileId": "f1",
+      "side": "head",
+      "range": [
+        20,
+        24
+      ]
+    },
+    {
+      "id": "binding",
+      "kind": "dependency",
+      "reason": "Reviewed package ownership binding maps pkg-shell to shell.",
+      "locator": "loom-bindings-demo-1#pkg-shell",
+      "revision": "loom-bindings-demo-1"
+    },
+    {
+      "id": "usage",
+      "kind": "documentation",
+      "reason": "Package README describes upload request preparation.",
+      "locator": "packages/shell/README.md#requests",
+      "revision": "4444444444444444444444444444444444444444",
+      "freshness": "current"
+    },
+    {
+      "id": "unmapped",
+      "kind": "unresolved",
+      "reason": "Binary extension has no package binding.",
+      "fileId": "f2"
+    },
+    {
+      "id": "missing-anchor",
+      "kind": "unresolved",
+      "reason": "Qualified symbol could not be resolved at head.",
+      "fileId": "f1",
+      "symbol": "Upload.prepareRequest",
+      "side": "head"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "unbound-file",
+      "message": "File retained in Unknown statistics.",
+      "evidenceIds": [
+        "unmapped"
+      ]
+    },
+    {
+      "code": "unresolved-anchor",
+      "message": "Upload retains component-level review only.",
+      "evidenceIds": [
+        "missing-anchor"
+      ]
+    },
+    {
+      "code": "drift-unavailable",
+      "message": "No compatible detector snapshot."
+    }
+  ]
+}

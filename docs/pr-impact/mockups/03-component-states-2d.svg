@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="736" height="240" viewBox="0 0 736 240" role="img" aria-label="Illustrative 2D card comparison">
+<title>Illustrative 2D card comparison</title>
+<g font-family="Segoe UI, Arial, sans-serif">
+<rect x="0" y="0" width="736" height="240" rx="0" fill="#f7f9fc" stroke="none"/>
+<text x="24" y="32" fill="#253342" font-size="19" font-weight="650">Application shell · 2D card states</text>
+<text x="24" y="55" fill="#62758b" font-size="13" font-weight="400">Illustrative comparison · same component and district</text>
+<text x="24" y="98" fill="#253342" font-size="15" font-weight="600">Normal</text>
+<rect x="24" y="116" width="208" height="94" rx="7" fill="white" stroke="#bfcede"/>
+<rect x="33" y="131" width="26" height="26" rx="4" fill="#edf4ff" stroke="none"/>
+<path d="M38 137h16v12h-16z m5 15h7" fill="none" stroke="#416eaa"/>
+<text x="68" y="145" fill="#253342" font-size="15" font-weight="600">Application shell</text>
+<text x="68" y="162" fill="#62758b" font-size="11" font-weight="400">Clients / Web app</text>
+<text x="258" y="98" fill="#253342" font-size="15" font-weight="600">Changed</text>
+<rect x="258" y="116" width="208" height="94" rx="7" fill="white" stroke="#8b5612"/>
+<rect x="259" y="117" width="206" height="92" rx="6" fill="none" stroke="#8b5612" stroke-width="2"/>
+<rect x="267" y="131" width="26" height="26" rx="4" fill="#edf4ff" stroke="none"/>
+<path d="M272 137h16v12h-16z m5 15h7" fill="none" stroke="#416eaa"/>
+<text x="302" y="145" fill="#253342" font-size="15" font-weight="600">Application shell</text>
+<text x="302" y="162" fill="#62758b" font-size="11" font-weight="400">Clients / Web app</text>
+<rect x="302" y="174" width="59.6" height="20" rx="3" fill="#fff4df" stroke="#8b5612"/>
+<text x="308" y="188" fill="#8b5612" font-size="11" font-weight="600">Changed</text>
+<text x="492" y="98" fill="#253342" font-size="15" font-weight="600">Selected</text>
+<rect x="492" y="116" width="208" height="94" rx="7" fill="white" stroke="#8054c2"/>
+<rect x="493" y="117" width="206" height="92" rx="6" fill="none" stroke="#8054c2" stroke-width="2"/>
+<rect x="501" y="131" width="26" height="26" rx="4" fill="#edf4ff" stroke="none"/>
+<path d="M506 137h16v12h-16z m5 15h7" fill="none" stroke="#416eaa"/>
+<text x="536" y="145" fill="#253342" font-size="15" font-weight="600">Application shell</text>
+<text x="536" y="162" fill="#62758b" font-size="11" font-weight="400">Clients / Web app</text>
+</g>
+</svg>

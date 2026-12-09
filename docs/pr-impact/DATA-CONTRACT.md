@@ -1,0 +1,38 @@
+# Impact report v1.0
+
+A report describes one immutable comparison. It can be rendered as Atlas annotations or a PR review summary. The following is the normative wire contract. Fields are required unless marked with `?`. Arrays can be empty. Use JSON strings for IDs, paths, timestamps, reasons and enum values. Counts and line numbers are integers. Omit unavailable optional fields. Example URLs use a reserved fictional host. Their bindings, symbols, ranges, documentation and revisions are illustrative.
+
+## Envelope
+
+| Fields | Type and invariant |
+| --- | --- |
+| schemaVersion, status | Literal `1.0`; `completed` or `partial`. Idle/loading/error are request states. Stale is freshness metadata computed against the observed current head or model/catalog identity. |
+| illustrative? | Boolean identifying demo data. Never substitute a demo for a failed fetch. |
+| repository, pr | Canonical host-scoped repository key (example host supplied by pr.url); PR object has positive integer id, title and canonical url. Revalidate identity against trusted host configuration. |
+| baseRevision, mergeBaseRevision, headRevision | Immutable full Git object IDs for target, comparison origin and proposed source respectively. Hunk side `base` resolves at mergeBaseRevision. Record target even when it differs from merge base. |
+| modelRevision, catalogRevision, bindingsRevision, rulesRevision | Immutable content versions for reviewed architecture, workflows/anchors, bindings and rule set. Include versioned metadata in cache identity. |
+| generatedAt | UTC RFC 3339 timestamp. Replays pin evidence snapshots instead of silently looking up current facts. |
+| summary | Nonnegative changedFiles, changedPackages, changedComponents, affectedWorkflows and levels object with Low, Medium, High, Unknown counts. |
+| coverage | diff and drift each `complete / partial / unavailable`; graph and documentation each `available / partial / unavailable`; catalogWorkflows counts evaluated authored workflows, resolvedPackageFiles and unresolvedFiles partition the observed file inventory by ownership resolution. |
+| files, packages, components, drift, workflows, evidence, diagnostics | Arrays defined below. |
+
+## Records
+
+- **File** — id, operation (`add / modify / delete / rename`), path (new, or old for deletion), oldPath? (required for rename), packageId?, oldPackageId? for ownership moves, types (nonempty array from ANALYSIS), level, hunks, evidenceIds. Each hunk has base? and head? inclusive line pairs. Include each nonempty side. Additions may lack base and deletions head. Empty hunks require evidence explaining a binary, metadata-only or unreadable diff. Keep the original paths on the appropriate sides.
+- **Package** — id, repository-relative root path, componentIds (possibly empty for tooling or unresolved ownership). Inventory contains touched package roots, including previous owners on cross-package moves. Bind each eligible production package using the pinned bindings. Record ambiguity in diagnostics.
+- **Component finding** — componentId, tags (nonempty subset of Changed, Drift, Review), level, reason, evidenceIds. Changed requires direct production edits; Review requires a potentially affected component without Changed. Drift may accompany either or stand alone.
+- **Drift finding** — id, kind (`added / removed / changed`), sourceComponentId, targetComponentId, relationshipKind, attribution (`introduced / pre-existing / unknown`), reason, evidenceIds. Endpoints describe the modeled or observed directed relationship. Unmapped endpoints go to diagnostics until resolvable. Cite detector/model snapshots and discrepancy evidence.
+- **Workflow finding** — workflowId, level, nonempty matches. Each match has kind (`direct / relationship / component / indirect`), componentId, level, reason, evidenceIds, and stepId? scoped to that workflow. Direct and relationship require a step; component and indirect omit it. Preserve indirect evidence alongside a separate direct match if both exist. No-match is represented by an empty workflows array.
+- **Evidence** — id, kind (`git-diff / source-anchor / dependency / architecture-drift / documentation / inference / unresolved`), reason, fileId?, side? (`base / head`), range? (inclusive pair), symbol?, scope? (`symbol / handler / file`), locator?, revision?, freshness? (`current / stale / unknown`), sourceUrl?, parentEvidenceIds?. File-backed evidence inherits repository and side revision. Git evidence points to the hunk/file; source matches give side, resolved range, scope, catalog anchor locator and symbol or registered handler if applicable. Dependency covers reviewed ownership bindings and graph relationships, distinguished by locator and reason. Drift and graph facts require versioned provider locators. Documentation requires path/section, revision and freshness. Inference cites its premises via parentEvidenceIds and states the derivation. Unresolved evidence identifies the failed input and reason. Generate links from trusted revision/path data when absent.
+- **Diagnostic** — code (stable machine key), message and evidenceIds? for affected inputs. Use for limits, excluded evidence, unknown mappings, partial providers and contradictory context. Coverage must disclose unavailable optional enrichment even when it did not prevent matching.
+
+## Validation and aggregation
+
+1. Reject unsupported versions, invalid enum values, absent required fields, negative counts, malformed timestamps and mutable revision aliases. Normalize paths to repository-relative form; reject traversal. Validate links against the repository policy. Unknown additive fields may be ignored within a supported version.
+2. File IDs identify one logical change including a rename. Package IDs are repository-scoped. Resolve component/workflow IDs against the pinned model/catalog and step IDs within their workflow. A match component must participate in that workflow. All ID references must resolve; inferential evidence must have acyclic premises. Finding evidenceIds are nonempty. A locator without an immutable local or provider revision cannot support an exact match.
+3. Ranges have start ≥ 1, end ≥ start and must exist on the named side. Direct matches must cite evidence of intersection on the same path and revision. Use base paths for removed code and a PR compare link for the diff. Never link to a moving default branch.
+4. Deduplicate before counting. changedFiles = file records, changedPackages = distinct resolved touched packages, changedComponents = distinct Changed components, affectedWorkflows = distinct workflow findings. **The breakdown counts files**, assigning each its highest supported level or Unknown. These four bins sum to changedFiles. A recognized High and unresolved portion of one file count once as High; preserve the unresolved portion in diagnostics. Display unresolved findings even if they do not appear in the Unknown file bin.
+5. Compute workflow/component priorities from the underlying supported findings. Never allow a documentation-only citation to raise a level. In a partial report counts describe observed coverage only. Require diagnostics for incompleteness preventing a required match. If even identity or minimal inventory cannot be verified, return an error outside the report contract.
+6. Compare report model/catalog revisions before binding IDs in the UI. On mismatch show the report with a stale explanation and suppress incompatible annotations. Validate a replacement fully before swapping reports.
+
+Read the [main example](examples/impact-report.json), [negative control](examples/no-matching-impact.json) and [partial example](examples/partial-analysis.json) as complete payloads.
