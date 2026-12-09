@@ -37,7 +37,10 @@ const assert = require('node:assert/strict')
         for (let y = r.y + 30; y < r.y + r.height - 30; y += 20)
           for (let x = r.x + 40; x < r.x + r.width - 160; x += 20) {
             const el = document.elementFromPoint(x, y)
-            if (el?.closest('.atlas-isometric') && !el.closest('foreignObject'))
+            if (
+              el?.closest('.atlas-isometric') &&
+              !el.closest('foreignObject, [role=button]')
+            )
               return { x, y }
           }
         throw Error('No empty touch surface')

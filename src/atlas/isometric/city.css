@@ -1,0 +1,207 @@
+/* Isometric materials only; the original 2D theme is deliberately independent. */
+.atlas-isometric {
+  --city-ground: #edf1f5;
+  --city-platform: #dbe5eb;
+  --city-edge: #a9bac7;
+  --city-front: #6990a6;
+  --city-side: #3e657e;
+  --city-roof: #bdd7e4;
+  --city-text: #263e50;
+  --city-label-halo: #edf1f5;
+  --city-grid: #a4bac7;
+  --city-active: #137b9c;
+  --city-selected: #8054c2;
+  --city-done: #398673;
+  background: var(--city-ground);
+}
+.atlas-app[data-theme='dark'] .atlas-isometric {
+  --city-ground: #111b25;
+  --city-platform: #253441;
+  --city-edge: #465e6e;
+  --city-front: #406b83;
+  --city-side: #28485e;
+  --city-roof: #789fb4;
+  --city-text: #e4edf4;
+  --city-label-halo: #111b25;
+  --city-grid: #668394;
+  --city-active: #6dd4ec;
+  --city-selected: #c0a1f3;
+  --city-done: #81bcaa;
+}
+.city-platform {
+  fill: var(--city-platform);
+  stroke: var(--city-edge);
+  stroke-width: 1;
+}
+.city-platform-front {
+  fill: var(--city-edge);
+}
+.city-platform-side {
+  fill: var(--city-edge);
+  filter: brightness(0.82);
+}
+.city-platform-shadow,
+.city-building-shadow {
+  fill: #0c243e;
+  opacity: 0.11;
+  stroke: none;
+  pointer-events: none;
+}
+.city-district {
+  --district-tint: #8aa7bf;
+}
+.city-district.district-1 {
+  --district-tint: #929fc4;
+}
+.city-district.district-2 {
+  --district-tint: #7ba7b0;
+}
+.city-district.district-3 {
+  --district-tint: #80ac99;
+}
+.city-district.district-4 {
+  --district-tint: #b8a78b;
+}
+.city-district.district-5 {
+  --district-tint: #a799b9;
+}
+.city-district .city-platform {
+  fill: color-mix(in srgb, var(--city-platform) 84%, var(--district-tint));
+}
+.city-grid {
+  fill: none;
+  stroke: var(--city-grid);
+  stroke-width: 0.65;
+  opacity: 0.3;
+  pointer-events: none;
+}
+.city-district-name {
+  fill: var(--city-text);
+  opacity: 0.8;
+  font-size: 14px;
+  font-weight: 500;
+  text-anchor: middle;
+  letter-spacing: 0.7px;
+  pointer-events: none;
+}
+.city-building {
+  cursor: pointer;
+  outline: none !important;
+}
+.city-building :is(.city-roof, .city-front, .city-side) {
+  stroke: color-mix(in srgb, var(--city-side), var(--city-roof) 30%);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.city-roof {
+  fill: var(--city-roof);
+}
+.city-front {
+  fill: var(--city-front);
+}
+.city-side {
+  fill: var(--city-side);
+}
+.city-cornice {
+  fill: none;
+  stroke: var(--city-roof);
+  stroke-width: 1;
+  opacity: 0.45;
+  pointer-events: none;
+}
+.city-building.dimmed {
+  --city-roof: #b8c5ce;
+  --city-front: #94a6b2;
+  --city-side: #6f8493;
+}
+.atlas-app[data-theme='dark'] .city-building.dimmed {
+  --city-roof: #4c606e;
+  --city-front: #364955;
+  --city-side: #293c49;
+}
+.city-building.done .city-roof {
+  stroke: var(--city-done);
+  stroke-width: 2.5;
+}
+.city-building.current {
+  --city-roof: #9dd8e5;
+  --city-front: #479bb3;
+  --city-side: #266a86;
+}
+.atlas-app[data-theme='dark'] .city-building.current {
+  --city-roof: #8bc9d9;
+  --city-front: #4e90a8;
+  --city-side: #2d607c;
+}
+.city-building.current :is(.city-roof, .city-front, .city-side) {
+  stroke: var(--city-active);
+  stroke-width: 2;
+}
+.city-building.arriving :is(.city-roof, .city-front, .city-side) {
+  stroke: var(--city-done);
+  stroke-width: 3;
+}
+.city-selection {
+  fill: none;
+  stroke: var(--city-selected);
+  stroke-width: 3;
+  opacity: 0;
+  pointer-events: none;
+}
+.city-building.selected .city-selection,
+.city-building:focus-visible .city-selection {
+  opacity: 1;
+}
+.city-building:is(.selected, :focus-visible) .city-roof {
+  stroke: var(--city-selected);
+  stroke-width: 3;
+}
+.city-building:hover .city-roof {
+  stroke: var(--city-active);
+  stroke-width: 2.5;
+}
+.city-labels {
+  pointer-events: none;
+}
+.city-name {
+  fill: var(--city-text);
+  font-size: 19px;
+  font-weight: 600;
+  text-anchor: middle;
+  stroke: var(--city-label-halo);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.city-artifacts {
+  overflow: visible;
+}
+.city-artifacts .artifact-markers {
+  position: static;
+  justify-content: center;
+  gap: 5px;
+}
+.city-artifacts .artifact-marker {
+  font-size: 17px;
+  line-height: 22px;
+  padding: 1px 4px;
+}
+.city-connections {
+  pointer-events: none;
+}
+.city-route-halo {
+  fill: none;
+  stroke: var(--city-ground);
+  stroke-width: 5;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+.city-port {
+  fill: var(--city-ground);
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.city-active-route .traveler circle:last-child {
+  r: 4.6px;
+  stroke-width: 1.3;
+}

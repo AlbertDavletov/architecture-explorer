@@ -48,7 +48,7 @@ export function AtlasApp({
     [selected, setSelected] = useState<string>(),
     [inspected, setInspected] = useState<{
       id: string
-      trigger: HTMLButtonElement
+      trigger: HTMLElement | SVGElement
     }>()
   const workflow = data.workflows?.find((w) => w.id === id)
   const artifact =
@@ -86,7 +86,7 @@ export function AtlasApp({
   const closeInspector = () => {
     // The original trigger may belong to the now-inert renderer.
     const trigger = [
-      ...(canvas.current?.querySelectorAll<HTMLButtonElement>(
+      ...(canvas.current?.querySelectorAll<HTMLElement | SVGElement>(
         '.atlas-renderer[aria-hidden="false"] [data-component-id]',
       ) ?? []),
     ].find((button) => button.dataset.componentId === inspected?.id)

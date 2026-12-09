@@ -853,60 +853,6 @@
 .atlas-isometric:active {
   cursor: grabbing;
 }
-.city-platform {
-  fill: var(--atlas-region);
-  stroke: var(--atlas-border);
-  stroke-width: 1.5;
-}
-.city-platform-shadow {
-  fill: var(--atlas-border);
-  opacity: 0.5;
-}
-.city-platforms text {
-  fill: var(--atlas-muted);
-  font-size: 16px;
-  font-weight: 600;
-  pointer-events: none;
-}
-.city-building polygon {
-  stroke: var(--atlas-border);
-  stroke-width: 1.2;
-}
-.city-roof {
-  fill: var(--atlas-tint);
-}
-.city-front {
-  fill: var(--atlas-border);
-}
-.city-side {
-  fill: var(--atlas-muted);
-  opacity: 0.5;
-}
-.city-building.dimmed {
-  opacity: 0.65;
-}
-.city-building:is(.current, .selected) polygon {
-  stroke: var(--atlas-accent);
-  stroke-width: 2;
-}
-.city-building.arriving polygon {
-  stroke: #2f9a79;
-  stroke-width: 3;
-}
-.city-connections {
-  pointer-events: none;
-}
-.city-label {
-  overflow: visible;
-}
-.city-label-content {
-  position: relative;
-  height: 96px;
-}
-.city-label .atlas-node {
-  border-radius: 7px;
-  box-shadow: 0 2px 6px #243b5218;
-}
 @media (max-width: 380px) {
   .atlas-header {
     gap: 5px;

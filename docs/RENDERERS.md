@@ -1,4 +1,9 @@
-# Atlas renderer decision — v1.4
+# Atlas renderer decision
+
+The current v1.5 presentation uses interactive solid buildings, balanced
+isometry and compact labels. See [the visual redesign report](ISOMETRIC-V1.5.md)
+for geometry, candidate comparison, screenshots, validation and bundle impact.
+The original technology evaluation below remains applicable.
 
 Decision recorded before implementing Phase B: use a small custom SVG scene with
 a fixed isometric projection. The header calls this **3D**; its caption explicitly
@@ -35,11 +40,13 @@ renderer remains mounted with opacity zero, aria-hidden and inert; it retains
 camera state but cannot receive input or complete a step. The 3D renderer mounts
 on first use. Selection, Inspector and themes live above both renderers.
 
-Routes use the authored geometry projected onto the roof plane. Paths retain
-relationship identity and direction, including reverse paths. Platforms and
-buildings are painted first, routes next, screen-facing labels last, so buildings
-cannot hide moving signals. Labels may cover short route segments. There is no
-automatic camera movement; Overview explicitly reframes the 3D view.
+Routes derive from authored geometry on an elevated foreground plane and attach
+to explicit roof ports. Names and all artifact frames of the selected tour
+reserve annotation space; obstructed segments detour around those reservations.
+Relationship identity, direction and signal callbacks stay unchanged. Ground
+shadows, platforms, buildings, labels and connections have explicit layer order;
+the active route is last, so neither geometry nor labels hide its traveler.
+There is no automatic camera movement; Overview explicitly reframes the city.
 
 ## Bundle baseline
 

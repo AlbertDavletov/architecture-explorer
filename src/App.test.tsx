@@ -567,3 +567,32 @@ it('cancels stale 3D completion and supports reduced motion with only one engine
   expect(phase()).toBe('waiting')
   expect(document.querySelectorAll('[data-state=completed]')).toHaveLength(1)
 })
+it('selects the building itself using pointer, Enter or Space and updates the existing non-modal Inspector', () => {
+  render(<App />)
+  mode('3D')
+  expect(activePanel().querySelector('.atlas-node')).toBeNull()
+  expect(
+    activePanel().querySelectorAll('[role=button][data-building-id]'),
+  ).toHaveLength(15)
+  const shell = screen.getByRole('button', { name: 'Application shell' })
+  expect(shell.tagName.toLowerCase()).toBe('g')
+  expect(shell.getAttribute('tabindex')).toBe('0')
+  fireEvent.keyDown(shell, { key: 'Enter' })
+  const inspector = screen.getByRole('complementary', {
+    name: 'Component details',
+  })
+  expect(shell.getAttribute('aria-pressed')).toBe('true')
+  const processing = screen.getByRole('button', { name: 'Processing' })
+  fireEvent.keyDown(processing, { key: ' ' })
+  expect(
+    within(inspector).getByRole('heading', { name: 'Processing' }),
+  ).toBeTruthy()
+  fireEvent.click(shell.querySelector('.city-side')!)
+  expect(
+    within(inspector).getByRole('heading', { name: 'Application shell' }),
+  ).toBeTruthy()
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Close component details' }),
+  )
+  expect(document.activeElement).toBe(shell)
+})

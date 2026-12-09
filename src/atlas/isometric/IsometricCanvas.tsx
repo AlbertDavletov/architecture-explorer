@@ -1,30 +1,34 @@
+import { useMemo } from 'react'
+import './city.css'
 import { SignalEdge } from '../../graph/SignalEdge'
 import { SignalLegend } from '../../ui/SignalLegend'
-import { Icon } from '../../ui/Icon'
 import { ArtifactMarkers } from '../artifacts/markers'
 import { atlasScene } from '../scene'
 import type { AtlasRendererProps } from '../renderer'
 import {
-  building,
+  BUILDING_HEIGHT,
+  PLATFORM_DEPTH,
   corners,
+  createCity,
   overview,
   polygon,
   project,
   projectEdge,
 } from './geometry'
 import { useCamera } from './useCamera'
+import { annotationBoxes, annotationRouter } from './annotations'
 
-export function IsometricCanvas(props: AtlasRendererProps) {
-  const {
-      atlas,
-      workflow,
-      playback,
-      selected,
-      onInspect,
-      artifact,
-      active,
-      size,
-    } = props,
+export function IsometricCanvas({
+  atlas,
+  workflow,
+  playback,
+  selected,
+  onInspect,
+  artifact,
+  active,
+  size,
+}: AtlasRendererProps) {
+  const city = useMemo(() => createCity(atlas), [atlas]),
     scene = atlasScene(
       atlas,
       workflow,
@@ -35,14 +39,31 @@ export function IsometricCanvas(props: AtlasRendererProps) {
       active,
     ),
     camera = useCamera(
-      overview(atlas, { ...size, height: Math.max(1, size.height - 76) }),
+      overview(atlas, { ...size, height: Math.max(1, size.height - 76) }, city),
       active && !playback.busy,
     ),
-    nodes = [...scene.components].sort((a, b) => {
-      const pa = atlas.layout.places.get(a.id)!.box,
-        pb = atlas.layout.places.get(b.id)!.box
-      return project(pa.x, pa.y).y - project(pb.x, pb.y).y
-    })
+    byId = new Map(scene.components.map((n) => [n.id, n])),
+    routes = useMemo(() => {
+      const avoid = annotationRouter(annotationBoxes(atlas, city, artifact))
+      return new Map(
+        scene.edges.map((e) => [
+          e.id,
+          avoid(projectEdge(e, city).data!.route!),
+        ]),
+      )
+      // Scene emphasis changes per step; geometry depends only on these inputs.
+    }, [city, workflow, artifact, atlas]),
+    edges = scene.edges
+      .map((e) => ({
+        ...e,
+        data: {
+          ...e.data!,
+          origin: { x: 0, y: 0 },
+          scale: 1,
+          route: routes.get(e.id)!,
+        },
+      }))
+      .sort((a, b) => Number(!!a.data?.signal) - Number(!!b.data?.signal))
   return (
     <>
       <div className="atlas-map-caption">
@@ -67,99 +88,192 @@ export function IsometricCanvas(props: AtlasRendererProps) {
           transform={`translate(${camera.view.x} ${camera.view.y}) scale(${camera.view.zoom})`}
         >
           <g className="city-platforms">
-            {atlas.groups.map((g) => {
-              const p = project(g.x + 16, g.y + 24)
+            {city.districts.map((d) => {
+              const top = corners(d.box),
+                bottom = corners(d.box, -PLATFORM_DEPTH),
+                grid = []
+              for (let x = d.box.x + 28; x < d.box.x + d.box.width; x += 28)
+                grid.push([
+                  project(x, d.box.y),
+                  project(x, d.box.y + d.box.height),
+                ])
+              for (let y = d.box.y + 28; y < d.box.y + d.box.height; y += 28)
+                grid.push([
+                  project(d.box.x, y),
+                  project(d.box.x + d.box.width, y),
+                ])
               return (
-                <g key={g.id} data-region-id={g.id}>
+                <g
+                  key={d.id}
+                  data-region-id={d.id}
+                  className={`city-district district-${d.index}`}
+                >
                   <polygon
                     className="city-platform-shadow"
-                    points={polygon(corners(g, -7))}
+                    points={polygon(
+                      bottom.map((p) => ({ x: p.x + 6, y: p.y + 7 })),
+                    )}
                   />
                   <polygon
-                    className="city-platform"
-                    points={polygon(corners(g))}
+                    className="city-platform-side"
+                    points={polygon([top[1], top[2], bottom[2], bottom[1]])}
                   />
-                  <text x={p.x} y={p.y}>
-                    {g.name}
-                  </text>
+                  <polygon
+                    className="city-platform-front"
+                    points={polygon([top[2], top[3], bottom[3], bottom[2]])}
+                  />
+                  <polygon className="city-platform" points={polygon(top)} />
+                  <path
+                    className="city-grid"
+                    d={grid
+                      .map(([a, b]) => `M${a.x},${a.y}L${b.x},${b.y}`)
+                      .join(' ')}
+                  />
                 </g>
+              )
+            })}
+          </g>
+          <g className="city-shadows">
+            {city.ordered.map((id) => {
+              const b = city.buildings.get(id)!
+              return (
+                <polygon
+                  key={id}
+                  className="city-building-shadow"
+                  points={polygon([
+                    b.base[0],
+                    b.base[1],
+                    { x: b.base[2].x + 26, y: b.base[2].y + 16 },
+                    { x: b.base[3].x + 26, y: b.base[3].y + 16 },
+                  ])}
+                />
               )
             })}
           </g>
           <g className="city-buildings">
-            {nodes.map((n) => {
-              const shape = building(atlas.layout.places.get(n.id)!.box)
+            {city.ordered.map((id) => {
+              const n = byId.get(id)!,
+                b = city.buildings.get(id)!,
+                d = n.data
               return (
                 <g
-                  key={n.id}
-                  data-building-id={n.id}
-                  data-height={shape.height}
-                  className={`city-building ${n.data.emphasis}${n.data.selected ? ' selected' : ''}${n.data.arriving ? ' arriving' : ''}`}
+                  key={id}
+                  data-building-id={id}
+                  data-component-id={id}
+                  data-height={b.height}
+                  data-position={`${b.box.x},${b.box.y}`}
+                  role="button"
+                  tabIndex={active ? 0 : -1}
+                  aria-label={d.component.name}
+                  aria-pressed={d.selected}
+                  aria-controls="atlas-inspector"
+                  aria-disabled={!active}
+                  className={`city-building ${d.emphasis}${d.selected ? ' selected' : ''}${d.arriving ? ' arriving' : ''}`}
+                  onClick={(e) => {
+                    if (active) onInspect(id, e.currentTarget)
+                  }}
+                  onKeyDown={(e) => {
+                    if (active && (e.key === 'Enter' || e.key === ' ')) {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      onInspect(id, e.currentTarget)
+                    }
+                  }}
                 >
-                  <polygon
-                    className="city-front"
-                    points={polygon(shape.front)}
+                  <polygon className="city-front" points={polygon(b.front)} />
+                  <polygon className="city-side" points={polygon(b.side)} />
+                  <polygon className="city-roof" points={polygon(b.roof)} />
+                  <polyline
+                    className="city-cornice"
+                    points={polygon(
+                      corners(b.box, BUILDING_HEIGHT - 6).slice(1),
+                    )}
                   />
-                  <polygon className="city-side" points={polygon(shape.side)} />
-                  <polygon className="city-roof" points={polygon(shape.roof)} />
+                  <polyline
+                    className="city-selection"
+                    points={polygon([...b.base, b.base[0]])}
+                  />
                 </g>
               )
             })}
           </g>
-          <g className="city-connections">
-            {scene.edges.map((e) => (
-              <g
-                key={e.id}
-                data-edge-id={e.id}
-                data-direction={e.data!.backwards ? 'reverse' : 'forward'}
+          <g className="city-labels">
+            {city.districts.map((d) => (
+              <text
+                key={d.id}
+                className="city-district-name"
+                x={d.label.x}
+                y={d.label.y}
               >
-                <SignalEdge
-                  data={projectEdge(e).data}
-                  sourceX={0}
-                  sourceY={0}
-                  targetX={0}
-                  targetY={0}
-                />
-              </g>
+                {d.name}
+              </text>
             ))}
+            {city.ordered.map((id) => {
+              const d = byId.get(id)!.data,
+                b = city.buildings.get(id)!
+              return (
+                <g key={id} data-label-id={id}>
+                  <text className="city-name" x={b.label.x} y={b.label.y}>
+                    {d.component.name}
+                  </text>
+                  {!!d.markers.length && (
+                    <foreignObject
+                      data-marker-owner={id}
+                      className="city-artifacts"
+                      x={b.marker.x - 102}
+                      y={b.marker.y}
+                      width={204}
+                      height={28}
+                    >
+                      <ArtifactMarkers markers={d.markers} />
+                    </foreignObject>
+                  )}
+                </g>
+              )
+            })}
           </g>
-          {nodes.map((n) => {
-            // The scene already owns selection, emphasis and completed artifact markers.
-            const d = n.data,
-              p = building(atlas.layout.places.get(n.id)!.box).label
-            return (
-              <foreignObject
-                key={n.id}
-                x={p.x - 104}
-                y={p.y - 48}
-                width={208}
-                height={96}
-                className="city-label"
-                data-label-id={n.id}
-              >
-                <div className="city-label-content">
-                  <button
-                    className={`atlas-node ${d.component.color} ${d.emphasis}${d.selected ? ' selected' : ''}${d.arriving ? ' arriving' : ''}`}
-                    aria-label={d.component.name}
-                    aria-pressed={!!d.selected}
-                    aria-controls="atlas-inspector"
-                    data-component-id={n.id}
-                    disabled={!active}
-                    onClick={(e) => onInspect(n.id, e.currentTarget)}
-                  >
-                    <span className="atlas-node-icon">
-                      <Icon name={d.component.icon} size={20} />
-                    </span>
-                    <span>
-                      <strong>{d.component.name}</strong>
-                      <small>{d.context}</small>
-                    </span>
-                  </button>
-                  <ArtifactMarkers markers={d.markers} />
-                </div>
-              </foreignObject>
-            )
-          })}
+          {/* Foreground routing plane: names/geometry can never occlude a traveler.
+            Roof ports and short vertical risers explicitly anchor both ends. */}
+          <g className="city-connections">
+            {edges.map((e) => {
+              const route = e.data!.route!,
+                first = route[0],
+                last = route[route.length - 1]
+              return (
+                <g
+                  key={e.id}
+                  data-edge-id={e.id}
+                  data-source={e.source}
+                  data-target={e.target}
+                  data-direction={e.data!.backwards ? 'reverse' : 'forward'}
+                  className={e.data!.signal ? 'city-active-route' : ''}
+                >
+                  <path
+                    className="city-route-halo"
+                    d={route
+                      .map(([x, y], i) => `${i ? 'L' : 'M'}${x},${y}`)
+                      .join(' ')}
+                  />
+                  <SignalEdge
+                    data={e.data}
+                    sourceX={0}
+                    sourceY={0}
+                    targetX={0}
+                    targetY={0}
+                  />
+                  {[first, last].map(([x, y], i) => (
+                    <circle
+                      key={i}
+                      className={`city-port ${e.data!.kind}`}
+                      cx={x}
+                      cy={y}
+                      r={3.5}
+                    />
+                  ))}
+                </g>
+              )
+            })}
+          </g>
         </g>
       </svg>
       <div className="atlas-legend-bar">

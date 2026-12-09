@@ -13,5 +13,5 @@ export interface AtlasRendererProps {
   size: Size
   selected?: string
   active: boolean
-  onInspect: (id: string, trigger: HTMLButtonElement) => void
+  onInspect: (id: string, trigger: HTMLElement | SVGElement) => void
 }

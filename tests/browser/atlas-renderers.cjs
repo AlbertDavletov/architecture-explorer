@@ -1,7 +1,7 @@
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core')
 const assert = require('node:assert/strict'),
   fs = require('node:fs')
-const folder = 'artifacts.local/atlas-v1.4.2'
+const folder = process.env.ATLAS_ARTIFACT_DIR || 'artifacts.local/atlas-v1.4.2'
 fs.mkdirSync(folder, { recursive: true })
 ;(async () => {
   const browser = await chromium.launch({
@@ -68,7 +68,7 @@ fs.mkdirSync(folder, { recursive: true })
                   if (
                     el?.classList.contains('react-flow__pane') ||
                     (el?.closest('.atlas-isometric') &&
-                      !el?.closest('foreignObject'))
+                      !el?.closest('foreignObject, [role=button]'))
                   )
                     return { x, y }
                 }
@@ -148,7 +148,8 @@ fs.mkdirSync(folder, { recursive: true })
               .evaluateAll((es) =>
                 es.map((e) => [
                   e.dataset.componentId,
-                  e.closest('foreignObject')?.getAttribute('x') ??
+                  e.getAttribute('data-position') ??
+                    e.closest('foreignObject')?.getAttribute('x') ??
                     e.closest('.react-flow__node')?.style.transform,
                 ]),
               )

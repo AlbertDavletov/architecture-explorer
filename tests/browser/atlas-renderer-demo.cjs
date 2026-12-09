@@ -2,7 +2,7 @@
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core')
 const fs = require('node:fs'),
   assert = require('node:assert/strict')
-const folder = 'artifacts.local/atlas-v1.4.2'
+const folder = process.env.ATLAS_ARTIFACT_DIR || 'artifacts.local/atlas-v1.4.2'
 fs.mkdirSync(folder, { recursive: true })
 ;(async () => {
   const browser = await chromium.launch({

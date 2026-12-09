@@ -43,7 +43,7 @@ export function useCamera(home: Viewport, enabled: boolean) {
         if (
           !enabled ||
           e.button !== 0 ||
-          (e.target as Element).closest('button')
+          (e.target as Element).closest('button, [role="button"]')
         )
           return
         pointers.current.set(e.pointerId, position(e))
