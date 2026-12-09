@@ -1,154 +1,194 @@
-/* Isometric materials only; the original 2D theme is deliberately independent. */
+/* Technical-glass materials are local to the isometric renderer. Geometry,
+ * labels, artifacts and signal colors are shared with v1.6.1 unchanged. */
 .atlas-isometric {
-  --city-ground: #edf1f5;
-  --city-platform: #dbe5eb;
-  --city-edge: #a9bac7;
-  --city-front: #6990a6;
-  --city-side: #3e657e;
-  --city-roof: #bdd7e4;
+  --city-ground: #eef2f5;
+  --city-platform: #e0e7ec;
+  --city-edge: #a9b9c5;
+  --city-front: #7298b8;
+  --city-side: #4c718e;
+  --city-roof: #afc8df;
   --city-text: #263e50;
-  --city-label-halo: #edf1f5;
-  --city-grid: #a4bac7;
+  --city-label-halo: #eef2f5;
+  --city-grid: #99adbc;
   --city-active: #137b9c;
   --city-selected: #8054c2;
   --city-done: #398673;
+  --material-roof: 0.72;
+  --material-front: 0.58;
+  --material-side: 0.76;
+  --outline-roof-share: 30%;
   background: var(--city-ground);
 }
 .atlas-app[data-theme='dark'] .atlas-isometric {
-  --city-ground: #111b25;
-  --city-platform: #253441;
-  --city-edge: #465e6e;
-  --city-front: #406b83;
-  --city-side: #28485e;
-  --city-roof: #789fb4;
+  --city-ground: #111c27;
+  --city-platform: #22313f;
+  --city-edge: #425766;
+  --city-front: #5683a3;
+  --city-side: #3c627e;
+  --city-roof: #86acc9;
   --city-text: #e4edf4;
-  --city-label-halo: #111b25;
-  --city-grid: #668394;
+  --city-label-halo: #111c27;
+  --city-grid: #718798;
   --city-active: #6dd4ec;
   --city-selected: #c0a1f3;
   --city-done: #81bcaa;
+  --material-roof: 0.42;
+  --material-front: 0.3;
+  --material-side: 0.48;
+  --outline-roof-share: 72%;
 }
+.district-client {
+  --city-roof: #afc8df;
+  --city-front: #7298b8;
+  --city-side: #4c718e;
+  --district-tint: #7298b8;
+}
+.district-editor {
+  --city-roof: #c2b9d5;
+  --city-front: #9786b0;
+  --city-side: #71618c;
+  --district-tint: #9786b0;
+}
+.district-services {
+  --city-roof: #a9ccc6;
+  --city-front: #6e9f96;
+  --city-side: #49796f;
+  --district-tint: #6e9f96;
+}
+.district-assets {
+  --city-roof: #b7c1dc;
+  --city-front: #8495b8;
+  --city-side: #5d6d92;
+  --district-tint: #8495b8;
+}
+.district-storage {
+  --city-roof: #d6c5a4;
+  --city-front: #b09a70;
+  --city-side: #8a7450;
+  --district-tint: #b09a70;
+}
+.district-collaboration {
+  --city-roof: #d4bac6;
+  --city-front: #ad879a;
+  --city-side: #875f74;
+  --district-tint: #ad879a;
+}
+.atlas-app[data-theme='dark'] .district-client {
+  --city-roof: #86acc9;
+  --city-front: #5683a3;
+  --city-side: #3c627e;
+  --district-tint: #5683a3;
+}
+.atlas-app[data-theme='dark'] .district-editor {
+  --city-roof: #b3a1c9;
+  --city-front: #85729f;
+  --city-side: #5e4f79;
+  --district-tint: #85729f;
+}
+.atlas-app[data-theme='dark'] .district-services {
+  --city-roof: #8dbdb2;
+  --city-front: #60978b;
+  --city-side: #426f64;
+  --district-tint: #60978b;
+}
+.atlas-app[data-theme='dark'] .district-assets {
+  --city-roof: #a0aed0;
+  --city-front: #7388b0;
+  --city-side: #50668c;
+  --district-tint: #7388b0;
+}
+.atlas-app[data-theme='dark'] .district-storage {
+  --city-roof: #c5b188;
+  --city-front: #a38b5e;
+  --city-side: #7d6842;
+  --district-tint: #a38b5e;
+}
+.atlas-app[data-theme='dark'] .district-collaboration {
+  --city-roof: #c3a1b4;
+  --city-front: #a07690;
+  --city-side: #77566c;
+  --district-tint: #a07690;
+}
+
 .city-platform {
   fill: var(--city-platform);
+  fill-opacity: 0.88;
   stroke: var(--city-edge);
+  stroke-opacity: 0.65;
   stroke-width: 1;
+}
+.city-district .city-platform {
+  fill: color-mix(in srgb, var(--city-platform) 94%, var(--district-tint));
 }
 .city-platform-front {
   fill: var(--city-edge);
+  fill-opacity: 0.48;
 }
 .city-platform-side {
   fill: var(--city-edge);
-  filter: brightness(0.82);
+  fill-opacity: 0.62;
 }
 .city-platform-shadow,
 .city-building-shadow {
   fill: #0c243e;
-  opacity: 0.11;
   stroke: none;
   pointer-events: none;
 }
-.district-client {
-  --city-roof: #9ac9ff;
-  --city-front: #518bd0;
-  --city-side: #30649f;
-  --district-tint: #5796e2;
+.city-platform-shadow {
+  opacity: 0.055;
 }
-.district-editor {
-  --city-roof: #c5b0f4;
-  --city-front: #9271c8;
-  --city-side: #634793;
-  --district-tint: #9b7cce;
-}
-.district-services {
-  --city-roof: #91d6cb;
-  --city-front: #4eaa9c;
-  --city-side: #2f776e;
-  --district-tint: #57b5a3;
-}
-.district-assets {
-  --city-roof: #a9b8f5;
-  --city-front: #758bd0;
-  --city-side: #4b5e9c;
-  --district-tint: #7d8edb;
-}
-.district-storage {
-  --city-roof: #efcc8a;
-  --city-front: #c29a50;
-  --city-side: #8d6b32;
-  --district-tint: #c9a152;
-}
-.district-collaboration {
-  --city-roof: #edb2c9;
-  --city-front: #ca7c9a;
-  --city-side: #944e6b;
-  --district-tint: #d18ba8;
-}
-.atlas-app[data-theme='dark'] .district-client {
-  --city-roof: #7eaff1;
-  --city-front: #3e70ad;
-  --city-side: #284d7d;
-}
-.atlas-app[data-theme='dark'] .district-editor {
-  --city-roof: #b09add;
-  --city-front: #7c60af;
-  --city-side: #513c7a;
-}
-.atlas-app[data-theme='dark'] .district-services {
-  --city-roof: #7fc8b9;
-  --city-front: #3d9184;
-  --city-side: #28675e;
-}
-.atlas-app[data-theme='dark'] .district-assets {
-  --city-roof: #9ba9ee;
-  --city-front: #6578be;
-  --city-side: #414d89;
-}
-.atlas-app[data-theme='dark'] .district-storage {
-  --city-roof: #dfbc7a;
-  --city-front: #ad8547;
-  --city-side: #7b5c2f;
-}
-.atlas-app[data-theme='dark'] .district-collaboration {
-  --city-roof: #de9db7;
-  --city-front: #af6684;
-  --city-side: #79425d;
-}
-.city-district .city-platform {
-  fill: color-mix(in srgb, var(--city-platform) 80%, var(--district-tint));
+.city-building-shadow {
+  opacity: 0.065;
 }
 .city-grid {
   fill: none;
   stroke: var(--city-grid);
   stroke-width: 0.65;
-  opacity: 0.3;
+  opacity: 0.17;
   pointer-events: none;
+}
+.atlas-app[data-theme='dark'] .city-grid {
+  opacity: 0.14;
 }
 .city-district-name {
   fill: var(--city-text);
-  opacity: 0.8;
   font-size: 22px;
   font-weight: 600;
   text-anchor: middle;
-  letter-spacing: 0.7px;
+  letter-spacing: 0.5px;
   pointer-events: none;
 }
 .city-building {
   cursor: pointer;
   outline: none !important;
 }
+/* Only faces transmit the underlying surface. Never fade whole groups: names,
+ * artifacts and selection must retain their own contrast. Visible faces meet
+ * at shared edges; no duplicated back faces or extra transparency layers. */
 .city-building :is(.city-roof, .city-front, .city-side) {
-  stroke: color-mix(in srgb, var(--city-side), var(--city-roof) 30%);
-  stroke-width: 1;
+  stroke: var(
+    --building-outline,
+    color-mix(
+      in srgb,
+      var(--city-roof) var(--outline-roof-share),
+      var(--city-side)
+    )
+  );
+  stroke-width: var(--building-outline-width, 1.25);
+  stroke-opacity: var(--building-outline-opacity, 0.8);
   stroke-linejoin: round;
 }
 .city-roof {
   fill: var(--city-roof);
+  fill-opacity: var(--material-roof);
 }
 .city-front {
   fill: var(--city-front);
+  fill-opacity: var(--material-front);
 }
 .city-side {
   fill: var(--city-side);
+  fill-opacity: var(--material-side);
 }
 .city-cornice {
   fill: none;
@@ -158,30 +198,57 @@
   pointer-events: none;
 }
 .city-building.dimmed {
-  filter: saturate(0.65);
-  opacity: 0.72;
+  --material-roof: 0.32;
+  --material-front: 0.24;
+  --material-side: 0.34;
+  --building-outline-opacity: 0.35;
+}
+.atlas-app:not([data-phase='overview']) .city-building.related,
+.city-building.done {
+  --material-roof: 0.85;
+  --material-front: 0.7;
+  --material-side: 0.85;
+}
+.atlas-app[data-theme='dark']:not([data-phase='overview'])
+  .city-building.related,
+.atlas-app[data-theme='dark'] .city-building.done {
+  --material-roof: 0.57;
+  --material-front: 0.42;
+  --material-side: 0.58;
 }
 .city-building.done .city-cornice {
   stroke: var(--city-done);
-  stroke-width: 3;
-  opacity: 1;
+  stroke-width: 1.8;
+  opacity: 0.85;
 }
-.city-building.current :is(.city-roof, .city-front, .city-side) {
+.city-building.current {
+  --material-roof: 0.94;
+  --material-front: 0.85;
+  --material-side: 0.94;
+  --building-outline: var(--city-active);
+  --building-outline-width: 3;
+  --building-outline-opacity: 1;
+}
+.atlas-app[data-theme='dark'] .city-building.current {
+  --material-roof: 0.76;
+  --material-front: 0.62;
+  --material-side: 0.78;
+}
+/* Selection owns the full outline; execution retains its independent cornice.
+ * When both states coexist, neither indication erases the other. */
+.city-building:is(.selected, :focus-visible) {
+  --building-outline: var(--city-selected);
+  --building-outline-width: 3.5;
+  --building-outline-opacity: 1;
+}
+.city-building.current .city-cornice {
   stroke: var(--city-active);
   stroke-width: 3;
+  opacity: 1;
 }
 .city-building.arriving .city-cornice {
   stroke: var(--city-done);
   stroke-width: 5;
-  opacity: 1;
-}
-.city-building:is(.selected, :focus-visible)
-  :is(.city-roof, .city-front, .city-side) {
-  stroke: var(--city-selected);
-  stroke-width: 3.5;
-}
-.city-building.selected {
-  filter: brightness(1.1);
   opacity: 1;
 }
 .city-building:focus-visible :is(.city-roof, .city-front, .city-side) {
@@ -238,26 +305,14 @@
 
 .city-nameplate {
   fill: var(--city-ground);
+  fill-opacity: 1;
   stroke: var(--city-edge);
+  stroke-opacity: 0.65;
   stroke-width: 1;
-}
-.city-district-name {
-  opacity: 1;
-  letter-spacing: 0.5px;
 }
 /* Keep Overview reachable when the tablet Inspector overlays the right edge. */
 @media (min-width: 701px) and (max-width: 1199px) {
   .inspector-open [data-renderer='3d'] .atlas-map-caption {
     padding-right: 320px;
   }
-}
-
-.city-building.current .city-cornice {
-  stroke: var(--city-active);
-  stroke-width: 3;
-  opacity: 1;
-}
-.city-building.arriving .city-cornice {
-  stroke: var(--city-done);
-  stroke-width: 5;
 }

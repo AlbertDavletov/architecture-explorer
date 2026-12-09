@@ -31,6 +31,30 @@ const assert = require('node:assert/strict')
               .evaluateAll((es) => es.map((e) => e.dataset.position)),
           initial = await camera(),
           positions = await geometry()
+        const glass = await page.locator('.city-building').evaluateAll((es) =>
+          es.map((e) => ({
+            opacity: getComputedStyle(e).opacity,
+            faces: [
+              ...e.querySelectorAll('.city-roof,.city-front,.city-side'),
+            ].map((face) => Number(getComputedStyle(face).fillOpacity)),
+          })),
+        )
+        assert.ok(glass.every((b) => b.opacity === '1'))
+        assert.ok(glass.every((b) => b.faces.every((a) => a > 0 && a < 1)))
+        assert.ok(glass.every((b) => new Set(b.faces).size === 3))
+        assert.ok(
+          await page
+            .locator(
+              '.city-labels,.city-name,.city-nameplate,.city-district-name',
+            )
+            .evaluateAll((es) =>
+              es.every(
+                (e) =>
+                  getComputedStyle(e).opacity === '1' &&
+                  getComputedStyle(e).fillOpacity === '1',
+              ),
+            ),
+        )
         const platforms = await page
           .locator('.city-district')
           .evaluateAll((es) =>
@@ -77,6 +101,22 @@ const assert = require('node:assert/strict')
           'Whole building selection',
         )
         await page.getByRole('combobox').selectOption('upload-image')
+        const contrast = await page.evaluate(() => {
+          const opacity = (selector) =>
+            Number(
+              getComputedStyle(document.querySelector(selector)).fillOpacity,
+            )
+          return {
+            participant: opacity('.city-building.related .city-roof'),
+            unrelated: opacity('.city-building.dimmed .city-roof'),
+            groupOpaque: [...document.querySelectorAll('.city-building')].every(
+              (e) => getComputedStyle(e).opacity === '1',
+            ),
+          }
+        })
+        assert.ok(
+          contrast.participant > contrast.unrelated && contrast.groupOpaque,
+        )
         await button('Start').click()
         await page.waitForFunction(
           () => document.querySelector('main').dataset.phase === 'animating',
@@ -100,6 +140,28 @@ const assert = require('node:assert/strict')
           }
         })
         assert.deepEqual(running, { coexist: true, same: true, count: 1 })
+        assert.ok(
+          await page
+            .locator('.city-building.current .city-roof')
+            .evaluateAll(
+              (es, participant) =>
+                es.every(
+                  (e) => Number(getComputedStyle(e).fillOpacity) > participant,
+                ),
+              contrast.participant,
+            ),
+        )
+        assert.ok(
+          await page
+            .locator(
+              '.city-artifacts,.city-artifacts .artifact-markers,.city-artifacts .artifact-marker',
+            )
+            .evaluateAll(
+              (es) =>
+                es.length > 0 &&
+                es.every((e) => getComputedStyle(e).opacity === '1'),
+            ),
+        )
         await page.waitForFunction(
           () => document.querySelector('main').dataset.phase === 'waiting',
         )

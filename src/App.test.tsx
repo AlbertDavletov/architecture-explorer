@@ -502,16 +502,26 @@ it.each([
   async (id, count) => {
     render(<App />)
     select(id as string)
+    // Both canvases remain mounted. Scope repeated control queries so jsdom
+    // does not recompute accessible names for every building on every step.
+    const renderer = within(
+      screen.getByRole('group', { name: 'Atlas renderer' }),
+    )
+    const storyboard = within(
+      screen.getByRole('complementary', { name: 'Workflow storyboard' }),
+    )
+    const switchRenderer = (name: '2D' | '3D') =>
+      fireEvent.click(renderer.getByRole('button', { name }))
     for (let i = 0; i < Number(count); i++) {
-      mode(i % 2 ? '2D' : '3D')
+      switchRenderer(i % 2 ? '2D' : '3D')
       const panel = activePanel()
       fireEvent.click(
-        screen.getByRole('button', { name: i ? 'Next' : 'Start' }),
+        storyboard.getByRole('button', { name: i ? 'Next' : 'Start' }),
       )
       expect(
-        screen.getByRole('button', { name: '2D' }).hasAttribute('disabled'),
+        renderer.getByRole('button', { name: '2D' }).hasAttribute('disabled'),
       ).toBe(true)
-      mode(i % 2 ? '3D' : '2D')
+      switchRenderer(i % 2 ? '3D' : '2D')
       expect(activePanel()).toBe(panel)
       await act(async () => {
         await vi.advanceTimersByTimeAsync(FOCUS_DWELL)

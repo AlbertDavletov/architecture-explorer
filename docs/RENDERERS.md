@@ -1,7 +1,9 @@
 # Atlas renderer decision
 
-The current v1.6.1 presentation uses rectangular world-space platforms and
-aligned buildings. See [the platform refinement report](ISOMETRIC-V1.6.1.md).
+The current v1.6.2 presentation uses muted technical-glass materials with
+independent workflow and selection emphasis. See [the material report](ISOMETRIC-V1.6.2.md).
+The rectangular platforms and aligned buildings are unchanged from
+[the v1.6.1 platform refinement](ISOMETRIC-V1.6.1.md).
 The [v1.6 city hardening report](ISOMETRIC-V1.6.md) covers the retained district
 materials, nameplates, selection, curves and camera contract.
 The original technology evaluation below remains applicable.
