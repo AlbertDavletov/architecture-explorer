@@ -14,6 +14,8 @@ export type MapEdge = Edge<
     scale: number
     exposure: Exposure
     route?: number[][]
+    /** Optional renderer path; drawing, arrow, traveler and measurement share it. */
+    path?: string
     origin: { x: number; y: number }
     emphasis?: Emphasis
     signal?: WorkflowSignal
@@ -50,9 +52,11 @@ export function SignalEdge({
     ? `M ${sx} ${sy} C ${sx} ${my / 2}, ${mx + bend} ${my / 2}, ${mx + bend} ${my} S ${ex} ${(my + ey) / 2}, ${ex} ${ey}`
     : `M ${sx} ${sy} C ${mx / 2} ${sy}, ${mx / 2} ${my + bend}, ${mx} ${my + bend} S ${(mx + ex) / 2} ${ey}, ${ex} ${ey}`
   const d =
+    data!.path ??
     data!.route?.map(([x, y], i) => `${i ? 'L' : 'M'} ${x} ${y}`).join(' ') ??
     curve
-  const origin = data!.route ? data!.origin : { x: sourceX, y: sourceY }
+  const origin =
+    data!.route || data!.path ? data!.origin : { x: sourceX, y: sourceY }
   useLayoutEffect(() => {
     if (!dot.current || !path.current) return
     const duration = workflowSignalDuration(path.current.getTotalLength())

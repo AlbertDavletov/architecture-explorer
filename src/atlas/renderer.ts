@@ -10,6 +10,7 @@ export interface AtlasRendererProps {
   workflow?: WorkflowGraph
   playback: WorkflowPlayback
   artifact?: ArtifactTimeline
+  artifactReservations?: ArtifactTimeline
   size: Size
   selected?: string
   active: boolean

@@ -245,6 +245,7 @@ export function AtlasApp({
                   workflow={graph}
                   playback={playback}
                   artifact={artifact}
+                  artifactReservations={data.artifact}
                   size={size}
                   selected={selected}
                   active={renderer === mode}

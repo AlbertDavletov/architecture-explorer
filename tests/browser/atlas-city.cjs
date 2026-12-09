@@ -1,9 +1,9 @@
-// Identical production captures for the reviewed v1.4 and redesigned city.
+// Comparable production captures for the reviewed city and its replacement.
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core')
 const fs = require('node:fs'),
   assert = require('node:assert/strict')
 const stage = process.env.CITY_STAGE || 'after',
-  folder = `artifacts.local/atlas-v1.5/${stage}`
+  folder = `artifacts.local/atlas-v1.6/${stage}`
 fs.mkdirSync(folder, { recursive: true })
 ;(async () => {
   const browser = await chromium.launch({
@@ -34,7 +34,7 @@ fs.mkdirSync(folder, { recursive: true })
             )
         await page.goto(process.env.DEMO_URL || 'http://127.0.0.1:4180')
         if (theme === 'dark') await button('Use dark theme').click()
-        await page.waitForTimeout(250) // Let the unchanged 2D border transition settle.
+        await page.waitForTimeout(400) // Let the unchanged 2D border transition settle.
         await shot('2d')
         await button('3D').click()
         await shot('overview')
@@ -54,7 +54,13 @@ fs.mkdirSync(folder, { recursive: true })
         await shot('artifacts')
         await button('Application shell').click()
         await shot('inspector')
+        if (stage === 'before' && width < 1200) {
+          await page.locator('.atlas-isometric').focus()
+          await page.keyboard.press('Home')
+        } else await button('Overview').click()
+        await shot('inspector-overview')
         await button('Close component details').click()
+        await button('Overview').click()
         for (const id of ['open-document', 'save-changes']) {
           await page.getByRole('combobox').selectOption(id)
           await shot(id)

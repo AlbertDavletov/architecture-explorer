@@ -28,7 +28,6 @@ fs.mkdirSync(folder, { recursive: true })
     await page.waitForTimeout(700)
     await button('3D').click()
     await page.waitForTimeout(800)
-    await button('2D').click()
     await page.getByRole('combobox').selectOption('upload-image')
     for (let i = 0; i < 5; i++) {
       await button(i ? 'Next' : 'Start').click()
@@ -38,7 +37,7 @@ fs.mkdirSync(folder, { recursive: true })
         ),
       )
       await page.waitForTimeout(450)
-      await button(i % 2 ? '2D' : '3D').click()
+      await button(i === 2 ? '2D' : '3D').click()
       assert.equal(
         await page.locator('.atlas-steps [data-state="completed"]').count(),
         i + 1,
@@ -48,7 +47,9 @@ fs.mkdirSync(folder, { recursive: true })
     await button('Use dark theme').click()
     await page.waitForTimeout(1000)
     await button('Application shell').click()
-    await page.waitForTimeout(1200)
+    await page.waitForTimeout(700)
+    await button('Overview').click()
+    await page.waitForTimeout(700)
     await page.screenshot({ path: folder + '/demo-inspector-dark.png' })
     await button('Close component details').click()
     await button('2D').click()

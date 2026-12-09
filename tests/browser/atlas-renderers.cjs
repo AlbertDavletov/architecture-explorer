@@ -137,7 +137,21 @@ fs.mkdirSync(folder, { recursive: true })
       await button('3D').click()
       assert.equal(await camera(), panned3D)
       await button('Overview').click()
-      assert.equal(await camera(), initial3D)
+      if (width >= 1024) assert.equal(await camera(), initial3D)
+      else {
+        const fit = await camera()
+        await button('Overview').click()
+        assert.equal(
+          await camera(),
+          fit,
+          'Explicit Overview is stable on mobile',
+        )
+        const city = await page.locator('.atlas-isometric>g').boundingBox(),
+          bounds = await surface.boundingBox()
+        assert.ok(
+          city.x >= bounds.x && city.x + city.width <= bounds.x + bounds.width,
+        )
+      }
       for (const mode of ['2D', '3D']) {
         await button(mode).click()
         await isolate()

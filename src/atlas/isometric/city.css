@@ -47,26 +47,74 @@
   stroke: none;
   pointer-events: none;
 }
-.city-district {
-  --district-tint: #8aa7bf;
+.district-client {
+  --city-roof: #9ac9ff;
+  --city-front: #518bd0;
+  --city-side: #30649f;
+  --district-tint: #5796e2;
 }
-.city-district.district-1 {
-  --district-tint: #929fc4;
+.district-editor {
+  --city-roof: #c5b0f4;
+  --city-front: #9271c8;
+  --city-side: #634793;
+  --district-tint: #9b7cce;
 }
-.city-district.district-2 {
-  --district-tint: #7ba7b0;
+.district-services {
+  --city-roof: #91d6cb;
+  --city-front: #4eaa9c;
+  --city-side: #2f776e;
+  --district-tint: #57b5a3;
 }
-.city-district.district-3 {
-  --district-tint: #80ac99;
+.district-assets {
+  --city-roof: #a9b8f5;
+  --city-front: #758bd0;
+  --city-side: #4b5e9c;
+  --district-tint: #7d8edb;
 }
-.city-district.district-4 {
-  --district-tint: #b8a78b;
+.district-storage {
+  --city-roof: #efcc8a;
+  --city-front: #c29a50;
+  --city-side: #8d6b32;
+  --district-tint: #c9a152;
 }
-.city-district.district-5 {
-  --district-tint: #a799b9;
+.district-collaboration {
+  --city-roof: #edb2c9;
+  --city-front: #ca7c9a;
+  --city-side: #944e6b;
+  --district-tint: #d18ba8;
+}
+.atlas-app[data-theme='dark'] .district-client {
+  --city-roof: #7eaff1;
+  --city-front: #3e70ad;
+  --city-side: #284d7d;
+}
+.atlas-app[data-theme='dark'] .district-editor {
+  --city-roof: #b09add;
+  --city-front: #7c60af;
+  --city-side: #513c7a;
+}
+.atlas-app[data-theme='dark'] .district-services {
+  --city-roof: #7fc8b9;
+  --city-front: #3d9184;
+  --city-side: #28675e;
+}
+.atlas-app[data-theme='dark'] .district-assets {
+  --city-roof: #9ba9ee;
+  --city-front: #6578be;
+  --city-side: #414d89;
+}
+.atlas-app[data-theme='dark'] .district-storage {
+  --city-roof: #dfbc7a;
+  --city-front: #ad8547;
+  --city-side: #7b5c2f;
+}
+.atlas-app[data-theme='dark'] .district-collaboration {
+  --city-roof: #de9db7;
+  --city-front: #af6684;
+  --city-side: #79425d;
 }
 .city-district .city-platform {
-  fill: color-mix(in srgb, var(--city-platform) 84%, var(--district-tint));
+  fill: color-mix(in srgb, var(--city-platform) 80%, var(--district-tint));
 }
 .city-grid {
   fill: none;
@@ -78,8 +126,8 @@
 .city-district-name {
   fill: var(--city-text);
   opacity: 0.8;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 22px;
+  font-weight: 600;
   text-anchor: middle;
   letter-spacing: 0.7px;
   pointer-events: none;
@@ -110,66 +158,48 @@
   pointer-events: none;
 }
 .city-building.dimmed {
-  --city-roof: #b8c5ce;
-  --city-front: #94a6b2;
-  --city-side: #6f8493;
+  filter: saturate(0.65);
+  opacity: 0.72;
 }
-.atlas-app[data-theme='dark'] .city-building.dimmed {
-  --city-roof: #4c606e;
-  --city-front: #364955;
-  --city-side: #293c49;
-}
-.city-building.done .city-roof {
+.city-building.done .city-cornice {
   stroke: var(--city-done);
-  stroke-width: 2.5;
-}
-.city-building.current {
-  --city-roof: #9dd8e5;
-  --city-front: #479bb3;
-  --city-side: #266a86;
-}
-.atlas-app[data-theme='dark'] .city-building.current {
-  --city-roof: #8bc9d9;
-  --city-front: #4e90a8;
-  --city-side: #2d607c;
+  stroke-width: 3;
+  opacity: 1;
 }
 .city-building.current :is(.city-roof, .city-front, .city-side) {
   stroke: var(--city-active);
-  stroke-width: 2;
+  stroke-width: 3;
 }
-.city-building.arriving :is(.city-roof, .city-front, .city-side) {
+.city-building.arriving .city-cornice {
   stroke: var(--city-done);
-  stroke-width: 3;
-}
-.city-selection {
-  fill: none;
-  stroke: var(--city-selected);
-  stroke-width: 3;
-  opacity: 0;
-  pointer-events: none;
-}
-.city-building.selected .city-selection,
-.city-building:focus-visible .city-selection {
+  stroke-width: 5;
   opacity: 1;
 }
-.city-building:is(.selected, :focus-visible) .city-roof {
+.city-building:is(.selected, :focus-visible)
+  :is(.city-roof, .city-front, .city-side) {
   stroke: var(--city-selected);
-  stroke-width: 3;
+  stroke-width: 3.5;
+}
+.city-building.selected {
+  filter: brightness(1.1);
+  opacity: 1;
+}
+.city-building:focus-visible :is(.city-roof, .city-front, .city-side) {
+  stroke-dasharray: 5 3;
 }
 .city-building:hover .city-roof {
-  stroke: var(--city-active);
-  stroke-width: 2.5;
+  filter: brightness(1.08);
 }
 .city-labels {
   pointer-events: none;
 }
 .city-name {
   fill: var(--city-text);
-  font-size: 19px;
+  font-size: 24px;
   font-weight: 600;
   text-anchor: middle;
   stroke: var(--city-label-halo);
-  stroke-width: 3px;
+  stroke-width: 0px;
   stroke-linejoin: round;
   paint-order: stroke;
 }
@@ -182,8 +212,8 @@
   gap: 5px;
 }
 .city-artifacts .artifact-marker {
-  font-size: 17px;
-  line-height: 22px;
+  font-size: 24px;
+  line-height: 28px;
   padding: 1px 4px;
 }
 .city-connections {
@@ -204,4 +234,30 @@
 .city-active-route .traveler circle:last-child {
   r: 4.6px;
   stroke-width: 1.3;
+}
+
+.city-nameplate {
+  fill: var(--city-ground);
+  stroke: var(--city-edge);
+  stroke-width: 1;
+}
+.city-district-name {
+  opacity: 1;
+  letter-spacing: 0.5px;
+}
+/* Keep Overview reachable when the tablet Inspector overlays the right edge. */
+@media (min-width: 701px) and (max-width: 1199px) {
+  .inspector-open [data-renderer='3d'] .atlas-map-caption {
+    padding-right: 320px;
+  }
+}
+
+.city-building.current .city-cornice {
+  stroke: var(--city-active);
+  stroke-width: 3;
+  opacity: 1;
+}
+.city-building.arriving .city-cornice {
+  stroke: var(--city-done);
+  stroke-width: 5;
 }

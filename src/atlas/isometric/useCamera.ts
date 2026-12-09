@@ -3,7 +3,11 @@ import type { Viewport, XYPosition } from '@xyflow/react'
 import { zoomAt } from './geometry'
 
 /** Local camera only: no animation loop, workflow timing or automatic following. */
-export function useCamera(home: Viewport, enabled: boolean) {
+export function useCamera(
+  home: Viewport,
+  enabled: boolean,
+  frame?: (surface: SVGSVGElement) => Viewport,
+) {
   const [view, setView] = useState(home),
     surface = useRef<SVGSVGElement>(null),
     pointers = useRef(new Map<number, XYPosition>())
@@ -34,10 +38,12 @@ export function useCamera(home: Viewport, enabled: boolean) {
   const end = (e: PointerEvent) => {
     pointers.current.delete(e.pointerId)
   }
+  const reset = () =>
+    setView(frame && surface.current ? frame(surface.current) : home)
   return {
     surface,
     view,
-    reset: () => setView(home),
+    reset,
     events: {
       onPointerDown: (e: PointerEvent<SVGSVGElement>) => {
         if (
@@ -107,7 +113,7 @@ export function useCamera(home: Viewport, enabled: boolean) {
         }
         if (e.key === 'Home') {
           e.preventDefault()
-          setView(home)
+          reset()
         }
       },
     },

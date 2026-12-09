@@ -64,7 +64,16 @@ const assert = require('node:assert/strict')
     await page.waitForTimeout(100)
     assert.ok((await read()).zoom > panned.zoom)
     await page.getByRole('button', { name: 'Overview', exact: true }).click()
-    assert.deepEqual(await read(), home)
+    const framed = await read(),
+      city = await page.locator('.atlas-isometric>g').boundingBox()
+    assert.ok(
+      framed.zoom < home.zoom,
+      'Explicit Overview fits the full city on mobile',
+    )
+    assert.ok(city.x >= rect.x && city.x + city.width <= rect.x + rect.width)
+    await surface.focus()
+    await page.keyboard.press('Home')
+    assert.deepEqual(await read(), framed)
     await page.getByRole('combobox').selectOption('upload-image')
     await page.getByRole('button', { name: 'Start', exact: true }).click()
     await page.waitForFunction(() =>

@@ -12,11 +12,9 @@ import {
   createCity,
   overview,
   polygon,
-  project,
-  projectEdge,
 } from './geometry'
 import { useCamera } from './useCamera'
-import { annotationBoxes, annotationRouter } from './annotations'
+import { cityCurves } from './curves'
 
 export function IsometricCanvas({
   atlas,
@@ -25,10 +23,21 @@ export function IsometricCanvas({
   selected,
   onInspect,
   artifact,
+  artifactReservations,
   active,
   size,
 }: AtlasRendererProps) {
   const city = useMemo(() => createCity(atlas), [atlas]),
+    routes = useMemo(
+      () =>
+        cityCurves(
+          atlas,
+          city,
+          artifactReservations,
+          new Set(workflow?.edges.map((e) => e.id)),
+        ),
+      [atlas, city, artifactReservations, workflow],
+    ),
     scene = atlasScene(
       atlas,
       workflow,
@@ -39,20 +48,36 @@ export function IsometricCanvas({
       active,
     ),
     camera = useCamera(
-      overview(atlas, { ...size, height: Math.max(1, size.height - 76) }, city),
+      overview(
+        atlas,
+        { ...size, height: Math.max(1, size.height - 76) },
+        city,
+        false,
+        routes,
+      ),
       active && !playback.busy,
+      (surface) => {
+        const rect = surface.getBoundingClientRect(),
+          panel = surface
+            .closest('.atlas-app')
+            ?.querySelector('.atlas-inspector')
+            ?.getBoundingClientRect(),
+          available = { width: rect.width, height: rect.height }
+        // Docked panels already shrink the SVG. Only subtract actual overlay.
+        if (
+          panel &&
+          panel.left < rect.right &&
+          panel.right > rect.left &&
+          panel.top < rect.bottom
+        ) {
+          if (panel.width < rect.width * 0.8)
+            available.width = Math.max(1, panel.left - rect.left - 12)
+          else available.height = Math.max(1, panel.top - rect.top - 12)
+        }
+        return overview(atlas, available, city, true, routes)
+      },
     ),
     byId = new Map(scene.components.map((n) => [n.id, n])),
-    routes = useMemo(() => {
-      const avoid = annotationRouter(annotationBoxes(atlas, city, artifact))
-      return new Map(
-        scene.edges.map((e) => [
-          e.id,
-          avoid(projectEdge(e, city).data!.route!),
-        ]),
-      )
-      // Scene emphasis changes per step; geometry depends only on these inputs.
-    }, [city, workflow, artifact, atlas]),
     edges = scene.edges
       .map((e) => ({
         ...e,
@@ -60,7 +85,8 @@ export function IsometricCanvas({
           ...e.data!,
           origin: { x: 0, y: 0 },
           scale: 1,
-          route: routes.get(e.id)!,
+          path: routes.get(e.id)!.path,
+          route: undefined,
         },
       }))
       .sort((a, b) => Number(!!a.data?.signal) - Number(!!b.data?.signal))
@@ -89,24 +115,13 @@ export function IsometricCanvas({
         >
           <g className="city-platforms">
             {city.districts.map((d) => {
-              const top = corners(d.box),
-                bottom = corners(d.box, -PLATFORM_DEPTH),
-                grid = []
-              for (let x = d.box.x + 28; x < d.box.x + d.box.width; x += 28)
-                grid.push([
-                  project(x, d.box.y),
-                  project(x, d.box.y + d.box.height),
-                ])
-              for (let y = d.box.y + 28; y < d.box.y + d.box.height; y += 28)
-                grid.push([
-                  project(d.box.x, y),
-                  project(d.box.x + d.box.width, y),
-                ])
+              const top = d.platform,
+                bottom = top.map((p) => ({ x: p.x, y: p.y + PLATFORM_DEPTH }))
               return (
                 <g
                   key={d.id}
                   data-region-id={d.id}
-                  className={`city-district district-${d.index}`}
+                  className={`city-district district-${d.id}`}
                 >
                   <polygon
                     className="city-platform-shadow"
@@ -114,21 +129,21 @@ export function IsometricCanvas({
                       bottom.map((p) => ({ x: p.x + 6, y: p.y + 7 })),
                     )}
                   />
-                  <polygon
-                    className="city-platform-side"
-                    points={polygon([top[1], top[2], bottom[2], bottom[1]])}
-                  />
-                  <polygon
-                    className="city-platform-front"
-                    points={polygon([top[2], top[3], bottom[3], bottom[2]])}
-                  />
+                  {top.map((p, i) => {
+                    const j = (i + 1) % top.length
+                    return (
+                      <polygon
+                        key={i}
+                        className={
+                          top[j].x < p.x
+                            ? 'city-platform-front'
+                            : 'city-platform-side'
+                        }
+                        points={polygon([p, top[j], bottom[j], bottom[i]])}
+                      />
+                    )
+                  })}
                   <polygon className="city-platform" points={polygon(top)} />
-                  <path
-                    className="city-grid"
-                    d={grid
-                      .map(([a, b]) => `M${a.x},${a.y}L${b.x},${b.y}`)
-                      .join(' ')}
-                  />
                 </g>
               )
             })}
@@ -168,7 +183,7 @@ export function IsometricCanvas({
                   aria-pressed={d.selected}
                   aria-controls="atlas-inspector"
                   aria-disabled={!active}
-                  className={`city-building ${d.emphasis}${d.selected ? ' selected' : ''}${d.arriving ? ' arriving' : ''}`}
+                  className={`city-building district-${b.district} ${d.emphasis}${d.selected ? ' selected' : ''}${d.arriving ? ' arriving' : ''}`}
                   onClick={(e) => {
                     if (active) onInspect(id, e.currentTarget)
                   }}
@@ -188,10 +203,6 @@ export function IsometricCanvas({
                     points={polygon(
                       corners(b.box, BUILDING_HEIGHT - 6).slice(1),
                     )}
-                  />
-                  <polyline
-                    className="city-selection"
-                    points={polygon([...b.base, b.base[0]])}
                   />
                 </g>
               )
@@ -213,6 +224,7 @@ export function IsometricCanvas({
                 b = city.buildings.get(id)!
               return (
                 <g key={id} data-label-id={id}>
+                  <rect className="city-nameplate" {...b.nameBox} rx={6} />
                   <text className="city-name" x={b.label.x} y={b.label.y}>
                     {d.component.name}
                   </text>
@@ -220,10 +232,10 @@ export function IsometricCanvas({
                     <foreignObject
                       data-marker-owner={id}
                       className="city-artifacts"
-                      x={b.marker.x - 102}
+                      x={b.marker.x - 126}
                       y={b.marker.y}
-                      width={204}
-                      height={28}
+                      width={252}
+                      height={34}
                     >
                       <ArtifactMarkers markers={d.markers} />
                     </foreignObject>
@@ -233,12 +245,12 @@ export function IsometricCanvas({
             })}
           </g>
           {/* Foreground routing plane: names/geometry can never occlude a traveler.
-            Roof ports and short vertical risers explicitly anchor both ends. */}
+            Roof anchors and the exact shared curve keep execution attached to geometry. */}
           <g className="city-connections">
             {edges.map((e) => {
-              const route = e.data!.route!,
-                first = route[0],
-                last = route[route.length - 1]
+              const curve = routes.get(e.id)!,
+                first = curve.start,
+                last = curve.end
               return (
                 <g
                   key={e.id}
@@ -248,12 +260,7 @@ export function IsometricCanvas({
                   data-direction={e.data!.backwards ? 'reverse' : 'forward'}
                   className={e.data!.signal ? 'city-active-route' : ''}
                 >
-                  <path
-                    className="city-route-halo"
-                    d={route
-                      .map(([x, y], i) => `${i ? 'L' : 'M'}${x},${y}`)
-                      .join(' ')}
-                  />
+                  <path className="city-route-halo" d={curve.path} />
                   <SignalEdge
                     data={e.data}
                     sourceX={0}
@@ -261,7 +268,7 @@ export function IsometricCanvas({
                     targetX={0}
                     targetY={0}
                   />
-                  {[first, last].map(([x, y], i) => (
+                  {[first, last].map(({ x, y }, i) => (
                     <circle
                       key={i}
                       className={`city-port ${e.data!.kind}`}

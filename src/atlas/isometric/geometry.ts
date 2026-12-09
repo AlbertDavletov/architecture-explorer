@@ -1,26 +1,22 @@
 import type { Rect, Viewport, XYPosition } from '@xyflow/react'
 import type { Size } from '../../graph/layout'
-import type { MapEdge } from '../../graph/SignalEdge'
 import type { Atlas } from '../model'
+import type { CityCurve } from './curves'
+import { ISLANDS } from './layout'
 
 // Decorative dimensions, equal for all components. No metrics are encoded.
 export const BUILDING_HEIGHT = 72
 export const FOOTPRINT = { width: 84, height: 68 }
 export const PLATFORM_DEPTH = 9
-const COS = Math.cos(Math.PI / 6),
-  ROUTE_LIFT = 16
+const COS = Math.cos(Math.PI / 6)
 export function project(x: number, y: number, z = 0): XYPosition {
   return { x: (x - y) * COS, y: (x + y) / 2 - z }
 }
-// One deterministic presentation transform; no alternate component dataset.
-export function cityPoint(x: number, y: number) {
-  return { x: x * 0.56, y: y * 0.64 }
-}
-export function footprint(box: Rect): Rect {
-  const c = cityPoint(box.x + box.width / 2, box.y + box.height / 2)
+// Inverse of the ground projection: compose in screen space, retain real prisms.
+export function footprint(center: XYPosition): Rect {
   return {
-    x: c.x - FOOTPRINT.width / 2,
-    y: c.y - FOOTPRINT.height / 2,
+    x: center.y + center.x / (2 * COS) - FOOTPRINT.width / 2,
+    y: center.y - center.x / (2 * COS) - FOOTPRINT.height / 2,
     ...FOOTPRINT,
   }
 }
@@ -47,39 +43,9 @@ export function building(box: Rect, height = BUILDING_HEIGHT) {
     height,
     front: [roof[2], roof[3], base[3], base[2]],
     side: [roof[1], roof[2], base[2], base[1]],
-    label: { x: top.x, y: roof[0].y - 12 },
-    marker: { x: top.x, y: top.y + 40 },
+    label: { x: top.x, y: top.y + 48 },
+    marker: { x: top.x, y: base[2].y + 12 },
     depth: center.x + center.y,
-    ports: {
-      out: project(box.x + box.width, center.y, height),
-      in: project(box.x, center.y, height),
-    },
-  }
-}
-export function projectEdge(edge: MapEdge, city: City): MapEdge {
-  const data = edge.data!,
-    from = city.buildings.get(edge.source)!,
-    to = city.buildings.get(edge.target)!,
-    start = from.ports.out,
-    end = to.ports.in,
-    points = (data.route ?? []).slice(1, -1).map(([x, y]) => {
-      const p = cityPoint(x + data.origin.x, y + data.origin.y)
-      return project(p.x, p.y, BUILDING_HEIGHT + ROUTE_LIFT)
-    })
-  return {
-    ...edge,
-    data: {
-      ...data,
-      origin: { x: 0, y: 0 },
-      scale: 1,
-      route: [
-        start,
-        { x: start.x, y: start.y - ROUTE_LIFT },
-        ...points,
-        { x: end.x, y: end.y - ROUTE_LIFT },
-        end,
-      ].map((p) => [p.x, p.y]),
-    },
   }
 }
 export function boundsOf(points: XYPosition[]): Rect {
@@ -92,99 +58,133 @@ export function boundsOf(points: XYPosition[]): Rect {
     height: Math.max(...points.map((p) => p.y)) - y,
   }
 }
+/** Convex district foundations follow the same isometric axes as the prisms. */
+export function convexHull(points: XYPosition[]) {
+  const sorted = [...points].sort((a, b) => a.x - b.x || a.y - b.y),
+    cross = (a: XYPosition, b: XYPosition, c: XYPosition) =>
+      (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x),
+    half = (ps: XYPosition[]) => {
+      const out: XYPosition[] = []
+      for (const p of ps) {
+        while (
+          out.length > 1 &&
+          cross(out[out.length - 2], out[out.length - 1], p) <= 0
+        )
+          out.pop()
+        out.push(p)
+      }
+      return out.slice(0, -1)
+    }
+  return [...half(sorted), ...half([...sorted].reverse())]
+}
 export function createCity(atlas: Atlas) {
-  const buildings = new Map(
-      [...atlas.layout.places].map(([id, p]) => [
-        id,
-        building(footprint(p.box)),
-      ]),
-    ),
-    districts = atlas.groups.map((group, index) => {
-      const members = group.members.map((id) => buildings.get(id)!),
-        b = boundsOf(
-          members.flatMap((m) => [
-            { x: m.box.x, y: m.box.y },
-            { x: m.box.x + m.box.width, y: m.box.y + m.box.height },
-          ]),
-        ),
-        box = {
-          x: b.x - 22,
-          y: b.y - 22,
-          width: b.width + 44,
-          height: b.height + 64,
+  const buildings = new Map<
+    string,
+    ReturnType<typeof building> & { district: string; nameBox: Rect }
+  >()
+  const districts = atlas.groups.map((group) => {
+    const layout = ISLANDS[group.id]
+    if (!layout || layout.slots.length !== group.members.length)
+      throw Error(`Missing city slots: ${group.id}`)
+    group.members.forEach((id, i) => {
+      const [x, y] = layout.slots[i],
+        b = building(footprint({ x: layout.x + x, y: layout.y + y })),
+        name = atlas.graph.nodes.find((n) => n.id === id)!.component.name,
+        width = Math.max(106, name.length * 12 + 22)
+      buildings.set(id, {
+        ...b,
+        district: group.id,
+        nameBox: {
+          x: b.label.x - width / 2,
+          y: b.label.y - 23,
+          width,
+          height: 32,
         },
-        label = { x: members[0].label.x, y: members[0].label.y - 30 }
-      return { id: group.id, name: group.name, index, box, label }
-    }),
-    ordered = [...buildings.keys()].sort(
-      (a, b) =>
-        buildings.get(a)!.depth - buildings.get(b)!.depth || a.localeCompare(b),
-    )
+      })
+    })
+    const members = group.members.map((id) => buildings.get(id)!),
+      b = boundsOf(members.flatMap((m) => m.base)),
+      platform = convexHull(
+        members.flatMap((m) =>
+          corners({
+            x: m.box.x - 30,
+            y: m.box.y - 30,
+            width: m.box.width + 60,
+            height: m.box.height + 60,
+          }),
+        ),
+      ),
+      label = {
+        x: b.x + b.width / 2,
+        y: Math.max(...platform.map((p) => p.y)) + 48,
+      }
+    return {
+      id: group.id,
+      name: group.name,
+      platform,
+      label,
+      titleBox: {
+        x: label.x - group.name.length * 6.5 - 12,
+        y: label.y - 23,
+        width: group.name.length * 13 + 24,
+        height: 30,
+      },
+    }
+  })
+  const ordered = [...buildings.keys()].sort(
+    (a, b) =>
+      buildings.get(a)!.depth - buildings.get(b)!.depth || a.localeCompare(b),
+  )
   return { buildings, districts, ordered }
 }
 export type City = ReturnType<typeof createCity>
-/** Bounds reserve every marker slot and every authored route even in overview.
- * Workflow/arrival/selection never change framing or presentation geometry. */
-export function sceneBounds(atlas: Atlas, city: City) {
+/** Explicit framing includes actual curves plus fixed label/marker reservations.
+ * Only Overview/Home applies these bounds; playback never moves the camera. */
+export function sceneBounds(
+  _atlas: Atlas,
+  city: City,
+  routes?: Map<string, CityCurve>,
+) {
   const points = city.districts.flatMap((d) => [
-    ...corners(d.box),
-    ...corners(d.box, -PLATFORM_DEPTH),
-    { x: d.label.x - 105, y: d.label.y - 18 },
-    { x: d.label.x + 105, y: d.label.y + 6 },
+    ...d.platform,
+    ...d.platform.map((p) => ({ x: p.x + 6, y: p.y + PLATFORM_DEPTH + 7 })),
+    { x: d.titleBox.x, y: d.titleBox.y },
+    { x: d.titleBox.x + d.titleBox.width, y: d.titleBox.y + d.titleBox.height },
   ])
   for (const b of city.buildings.values())
     points.push(
       ...b.base,
       ...b.roof,
-      { x: b.label.x - 108, y: b.label.y - 22 },
-      { x: b.label.x + 108, y: b.label.y + 4 },
-      { x: b.marker.x - 102, y: b.marker.y },
-      { x: b.marker.x + 102, y: b.marker.y + 28 },
+      { x: b.nameBox.x, y: b.nameBox.y },
+      { x: b.nameBox.x + b.nameBox.width, y: b.nameBox.y + b.nameBox.height },
+      { x: b.marker.x - 126, y: b.marker.y },
+      { x: b.marker.x + 126, y: b.marker.y + 34 },
     )
-  for (const e of atlas.layout.edges) {
-    const edge: MapEdge = {
-      id: e.id,
-      source: e.source,
-      target: e.target,
-      data: {
-        kind: e.kind,
-        backwards: e.backwards,
-        lane: 0,
-        vertical: false,
-        scale: 1,
-        exposure: 'steady',
-        origin: e.origin,
-        route: e.route,
-      },
-    }
-    points.push(
-      ...projectEdge(edge, city).data!.route!.map(([x, y]) => ({ x, y })),
-    )
-  }
+  for (const curve of routes?.values() ?? []) points.push(...curve.samples)
   return boundsOf(points)
 }
 export function overview(
   atlas: Atlas,
   size: Size,
   city = createCity(atlas),
+  fit = false,
+  routes?: Map<string, CityCurve>,
 ): Viewport {
-  const b = sceneBounds(atlas, city),
+  const b = sceneBounds(atlas, city, routes),
     zoom = Math.max(
-      0.62,
+      fit ? 0.05 : size.width < 600 ? 0.62 : 0.05,
       Math.min(1.2, (size.width - 48) / b.width, (size.height - 48) / b.height),
     ),
-    entry = city.buildings.values().next().value!,
-    entryCenter = { x: entry.label.x, y: (entry.label.y + entry.base[2].y) / 2 }
+    entry = city.buildings.get(atlas.groups[0].members[0])!,
+    cropped =
+      b.width * zoom > size.width - 24 || b.height * zoom > size.height - 24
   return {
     zoom,
-    x:
-      b.width * zoom > size.width - 24
-        ? size.width / 2 - entryCenter.x * zoom
-        : size.width / 2 - (b.x + b.width / 2) * zoom,
+    x: size.width / 2 - (cropped ? entry.label.x : b.x + b.width / 2) * zoom,
     y:
-      b.height * zoom > size.height - 24
-        ? size.height / 2 - entryCenter.y * zoom
-        : size.height / 2 - (b.y + b.height / 2) * zoom,
+      size.height / 2 -
+      (cropped ? (entry.label.y + entry.base[2].y) / 2 : b.y + b.height / 2) *
+        zoom,
   }
 }
 export function zoomAt(
@@ -192,7 +192,7 @@ export function zoomAt(
   point: XYPosition,
   factor: number,
 ): Viewport {
-  const zoom = Math.max(0.3, Math.min(1.8, view.zoom * factor)),
+  const zoom = Math.max(0.05, Math.min(1.8, view.zoom * factor)),
     ratio = zoom / view.zoom
   return {
     zoom,

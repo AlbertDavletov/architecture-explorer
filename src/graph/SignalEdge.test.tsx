@@ -76,3 +76,42 @@ it('uses the same adaptive duration for CSS and fallback and preserves direction
   )
   expect(h.container.querySelector('.traveler.reduced')).not.toBeNull()
 })
+
+it('uses one explicit curve for drawing, arrow, traveler and measured completion', () => {
+  const path = 'M 10 20 C 40 -80 100 -20 130 60',
+    measure = vi.fn(),
+    finish = vi.fn()
+  Object.defineProperty(SVGElement.prototype, 'getTotalLength', {
+    configurable: true,
+    value: function (this: SVGElement) {
+      expect(this.getAttribute('d')).toBe(path)
+      return 220
+    },
+  })
+  const h = render(
+    <svg>
+      <SignalEdge
+        {...props}
+        data={{
+          ...props.data!,
+          path,
+          origin: { x: 7, y: 9 },
+          signal: { token: 'curve', reduced: false, measure, finish },
+        }}
+      />
+    </svg>,
+  )
+  expect(
+    h.container.querySelector('.signal-visual>path')?.getAttribute('d'),
+  ).toBe(path)
+  for (const e of h.container.querySelectorAll<SVGElement>(
+    '.traveler,.signal-direction',
+  ))
+    expect(e.style.offsetPath).toBe(`path('${path}')`)
+  expect(measure).toHaveBeenCalledWith(workflowSignalDuration(220))
+  expect(h.container.querySelector('.signal')?.getAttribute('transform')).toBe(
+    'translate(7 9) scale(1)',
+  )
+  fireEvent.animationEnd(h.container.querySelector('.traveler')!)
+  expect(finish).toHaveBeenCalledOnce()
+})

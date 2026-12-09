@@ -1,8 +1,8 @@
 # Atlas renderer decision
 
-The current v1.5 presentation uses interactive solid buildings, balanced
-isometry and compact labels. See [the visual redesign report](ISOMETRIC-V1.5.md)
-for geometry, candidate comparison, screenshots, validation and bundle impact.
+The current v1.6 presentation uses separated architectural islands, district
+materials, attached nameplates and smooth curves. See [the city hardening report](ISOMETRIC-V1.6.md)
+for layout, selection, collision checks, framing, validation and bundle impact.
 The original technology evaluation below remains applicable.
 
 Decision recorded before implementing Phase B: use a small custom SVG scene with
@@ -40,13 +40,14 @@ renderer remains mounted with opacity zero, aria-hidden and inert; it retains
 camera state but cannot receive input or complete a step. The 3D renderer mounts
 on first use. Selection, Inspector and themes live above both renderers.
 
-Routes derive from authored geometry on an elevated foreground plane and attach
-to explicit roof ports. Names and all artifact frames of the selected tour
-reserve annotation space; obstructed segments detour around those reservations.
-Relationship identity, direction and signal callbacks stay unchanged. Ground
-shadows, platforms, buildings, labels and connections have explicit layer order;
-the active route is last, so neither geometry nor labels hide its traveler.
-There is no automatic camera movement; Overview explicitly reframes the city.
+The isometric layout is authored independently of 2D coordinates, using the same
+canonical district IDs, membership and relationships. Roof anchors and bounded
+quadratic/cubic candidates avoid reserved names, titles, artifact slots and
+unrelated silhouettes. The chosen SVG path is shared by drawing, arrows,
+travelers and measured duration. See the v1.6 report for the current algorithm.
+Ground shadows, platforms, buildings, labels and connections have explicit layer
+order; the active route is last. Overview/Home explicitly fits the actual
+available area; opening Inspector preserves the camera.
 
 ## Bundle baseline
 
